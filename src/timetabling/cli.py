@@ -1,20 +1,26 @@
 """Command line entry point: `timetable <subcommand>`. Run it from the repo root."""
 
 import argparse
+import csv
 import json
 import sys
+import time
 from pathlib import Path
 
 import yaml
 
+from timetabling.acceptance import RULES
 from timetabling.experiments import run_initial
 from timetabling.generator import generate_instance
 from timetabling.instance import load_instance, save_instance
-from timetabling.objectives import evaluate
+from timetabling.objectives import evaluate, score
+from timetabling.search import Budget, load_settings, load_weights, solve
 from timetabling.timetable import IndexedInstance, Timetable
 from validator.check import find_violations
 
 PRESETS_FILE = Path("config/instance_presets.yaml")
+SOLVER_FILE = Path("config/solver.yaml")
+WEIGHTS_FILE = Path("config/weights.yaml")
 INSTANCE_DIR = Path("data/instances")
 
 
@@ -34,30 +40,91 @@ def cmd_generate(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_validate(args: argparse.Namespace) -> int:
-    instance = json.loads(args.instance.read_text(encoding="utf-8"))
-    timetable = json.loads(args.timetable.read_text(encoding="utf-8"))
-    violations = find_violations(instance, timetable)
-    for violation in violations:
-        print(f"{violation.code}: {violation.message}")
-    if violations:
-        print(f"INVALID: {len(violations)} violation(s)")
-        return 1
-    print(
-        f"VALID: {len(timetable['events'])} events, "
-        f"{len(timetable['self_study'])} self-study periods"
-    )
+def cmd_solve(args: argparse.Namespace) -> int:
+    settings = load_settings(SOLVER_FILE)
+    weights = load_weights(WEIGHTS_FILE)
+    rule = args.accept or settings.accept
+    operators = args.operators or settings.operators
+    if args.seconds is not None:
+        budget = Budget(args.seconds, "seconds")
+    else:
+        budget = Budget(args.iterations or settings.iterations, "iterations")
+    indexed = IndexedInstance(load_instance(args.instance))
+
+    begin = time.perf_counter()
+    result = solve(indexed, settings, weights, rule, operators == "adaptive", budget, args.seed)
+    elapsed = time.perf_counter() - begin
+
+    members = result.archive.members
+    chosen = result.archive.best(weights.default)
+    solver = {
+        "rule": rule,
+        "operators": operators,
+        "seed": args.seed,
+        "budget": f"{budget.amount:g} {budget.unit}",
+        "elapsed_s": round(elapsed, 2),
+    }
+    timetables = [
+        {
+            **Timetable.from_snapshot(indexed, member.placements).to_json(),
+            "objectives": member.objectives._asdict(),
+            "solver": solver,
+        }
+        for member in members
+    ]
+    data = {"instance": indexed.instance.name, "chosen": chosen, "timetables": timetables}
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(data), encoding="utf-8")
+    log_file = args.out.with_suffix(".csv")
+    with log_file.open("w", encoding="utf-8", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=list(result.log[0]), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(result.log)
+
+    print(f"{result.log[-1]['proposals']} proposals in {elapsed:.1f} s")
+    print(f"stage 1 score {score(result.start, weights.default):.6f}")
+    print(f"chosen score  {score(members[chosen].objectives, weights.default):.6f}")
+    print(f"archive: {len(members)} timetables, number {chosen} is chosen")
+    print(f"archive hash {result.archive.hash()}")
+    print(f"wrote {args.out.as_posix()} and {log_file.as_posix()}")
     return 0
 
 
+def _read_timetables(path: Path) -> tuple[list[dict], int]:
+    """The timetables of an archive and the chosen one; a single timetable is a list of one."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if "timetables" in data:
+        return data["timetables"], data["chosen"]
+    return [data], 0
+
+
+def _is_valid(instance_file: Path, timetable: dict, number: int) -> bool:
+    """Run the independent validator and print what it finds."""
+    violations = find_violations(json.loads(instance_file.read_text(encoding="utf-8")), timetable)
+    for violation in violations:
+        print(f"timetable {number}: {violation.code}: {violation.message}")
+    return not violations
+
+
+def cmd_validate(args: argparse.Namespace) -> int:
+    timetables, _ = _read_timetables(args.timetable)
+    valid = [_is_valid(args.instance, timetable, i) for i, timetable in enumerate(timetables)]
+    print(f"{'VALID' if all(valid) else 'INVALID'}: {sum(valid)} of {len(valid)} timetables valid")
+    return 0 if all(valid) else 1
+
+
 def cmd_evaluate(args: argparse.Namespace) -> int:
+    timetables, chosen = _read_timetables(args.timetable)
+    number = chosen if args.index is None else args.index
     # The objectives are only defined for a timetable that keeps all hard rules.
-    if cmd_validate(args) != 0:
+    if not _is_valid(args.instance, timetables[number], number):
         return 1
     indexed = IndexedInstance(load_instance(args.instance))
-    timetable = Timetable.from_json(indexed, json.loads(args.timetable.read_text(encoding="utf-8")))
-    for name, value in evaluate(timetable)._asdict().items():
-        print(f"{name:<13} {value:.6f}")
+    objectives = evaluate(Timetable.from_json(indexed, timetables[number]))
+    print(f"timetable {number} of {len(timetables)}")
+    for name, value in objectives._asdict().items():
+        print(f"{name:<14} {value:.6f}")
+    print(f"weighted score {score(objectives, load_weights(WEIGHTS_FILE).default):.6f}")
     return 0
 
 
@@ -79,13 +146,29 @@ def main() -> None:
     )
     generate.set_defaults(run=cmd_generate)
 
+    solve_ = commands.add_parser("solve", help="search for good timetables")
+    solve_.set_defaults(run=cmd_solve)
+    solve_.add_argument("--instance", type=Path, required=True)
+    solve_.add_argument("--accept", choices=RULES, help="default: config/solver.yaml")
+    solve_.add_argument(
+        "--operators", choices=("adaptive", "uniform"), help="default: config/solver.yaml"
+    )
+    budget = solve_.add_mutually_exclusive_group()
+    budget.add_argument("--iterations", type=int, help="proposals; default: config/solver.yaml")
+    budget.add_argument("--seconds", type=float)
+    solve_.add_argument("--seed", type=int, default=0)
+    solve_.add_argument("--out", type=Path, required=True, help="archive (*.json)")
+
     validate = commands.add_parser("validate", help="check every hard rule of a timetable")
     validate.set_defaults(run=cmd_validate)
     evaluate_ = commands.add_parser("evaluate", help="print the five objectives of a timetable")
     evaluate_.set_defaults(run=cmd_evaluate)
     for command in (validate, evaluate_):
         command.add_argument("--instance", type=Path, required=True)
-        command.add_argument("--timetable", type=Path, required=True)
+        command.add_argument("--timetable", type=Path, required=True, help="one or an archive")
+    evaluate_.add_argument(
+        "--index", type=int, help="member of an archive; default: the chosen one"
+    )
 
     experiment = commands.add_parser("experiment", help="run an experiment, write to results/")
     experiment.set_defaults(run=cmd_experiment)

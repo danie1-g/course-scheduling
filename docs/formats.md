@@ -33,10 +33,28 @@ Generated ids: `G01` groups, `R01` classrooms, `L01` labs, `T01` teachers, `C001
 | `events` | list of `id`, `course`, `meeting`, `day`, `period`, `room`; one entry per meeting of each course |
 | `self_study` | list of `group`, `day`, `period`, `room`; one entry per slot in which a group has no class |
 | `objectives` | informational: the five objective values |
-| `solver` | informational: `rule`, `seed`, `budget`, `elapsed_s` |
+| `solver` | informational: `rule`, `operators`, `seed`, `budget` (for example `200000 iterations`), `elapsed_s` |
 
 An event is identified by `course` and `meeting`; its `id` is the readable form `{course}-{meeting}`. The
 validator ignores `id`, `objectives` and `solver`, and the last two may be missing.
+
+## Archive
+
+The output of `timetable solve`: the best alternatives it found, none of which dominates another.
+
+| Key | Content |
+|---|---|
+| `instance` | name of the instance |
+| `chosen` | position in `timetables` (from 0) of the one with the best score under `default` in `config/weights.yaml` |
+| `timetables` | list of timetables in the format above |
+
+`timetable validate` checks every timetable of an archive. `timetable evaluate` uses the chosen one unless
+`--index` is given.
+
+`solve` also writes a progress log next to the archive (`.csv` instead of `.json`) with one row per segment of
+proposals: `proposals` so far, `feasible_share` and `accepted_share` of the segment, the weight `w_...` of each
+operator during the segment, `archive_size`, and `best_score` under the default weights. A proposal that
+changes nothing counts as feasible but not as accepted.
 
 ## Violation codes
 
