@@ -16,10 +16,11 @@ min_weight: 0.05
 reward_archive: 3
 reward_accept: 1
 
-# Stage 2: temperature [start, end] per acceptance rule
+# Stage 2: temperature [start, end] per acceptance rule. Chosen by `timetable experiment tune`
+# (results/tuning.csv).
 temperature:
-  single: [0.003, 0.00003]
-  sweep: [0.003, 0.00003]
-  dominance: [0.05, 0.0005]
+  single: [0.0009, 0.000009]
+  sweep: [0.0009, 0.000009]
+  dominance: [0.015, 0.00015]
 
 archive_max: 200
