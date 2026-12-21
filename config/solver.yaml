@@ -1,0 +1,25 @@
+# Solver parameters (docs/formulation.md, section 7). Tuned on the *_s0 instances only.
+
+# Defaults of `timetable solve`, used when the option is not given
+accept: sweep          # sweep, single or dominance
+operators: adaptive    # adaptive or uniform
+iterations: 500000     # proposals
+
+# Stage 1
+init_iterations_per_event: 20
+tabu_tenure: 50        # iterations
+
+# Stage 2: adaptive operator weights
+segment: 2000          # proposals between two updates
+rho: 0.2
+min_weight: 0.05
+reward_archive: 3
+reward_accept: 1
+
+# Stage 2: temperature [start, end] per acceptance rule
+temperature:
+  single: [0.003, 0.00003]
+  sweep: [0.003, 0.00003]
+  dominance: [0.05, 0.0005]
+
+archive_max: 200

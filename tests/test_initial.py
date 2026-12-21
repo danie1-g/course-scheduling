@@ -16,6 +16,10 @@ from validator.check import find_violations
 INSTANCE_FILES = sorted(Path("data/instances").glob("*.json"))
 
 
+def run(indexed, method, seed=0, max_iterations=20_000):
+    return build_initial(indexed, method, random.Random(seed), max_iterations, tabu_tenure=50)
+
+
 def codes(timetable):
     instance = json.loads(json.dumps(asdict(timetable.indexed.instance)))
     return {v.code for v in find_violations(instance, timetable.to_json())}
@@ -27,20 +31,20 @@ def test_all_12_instances_are_there():
 
 @pytest.mark.parametrize("path", INSTANCE_FILES, ids=lambda path: path.stem)
 def test_tabu_gives_a_valid_timetable(path):
-    result = build_initial(IndexedInstance(load_instance(path)), "tabu", seed=0)
+    result = run(IndexedInstance(load_instance(path)), "tabu")
     assert result.success
     assert codes(result.timetable) == set()
 
 
 @pytest.mark.parametrize("method", ["greedy", "tabu"])
 def test_same_seed_same_timetable(small, method):
-    hashes = [build_initial(small, method, seed).timetable.hash() for seed in (5, 5, 6)]
+    hashes = [run(small, method, seed).timetable.hash() for seed in (5, 5, 6)]
     assert hashes[0] == hashes[1] != hashes[2]
 
 
 @pytest.mark.parametrize("method", ["greedy", "tabu"])
 def test_iteration_limit_reports_failure(small, method):
-    result = build_initial(small, method, seed=0, max_iterations=1)
+    result = run(small, method, max_iterations=1)
     assert not result.success
     assert result.iterations == 1
     assert codes(result.timetable) == {"H2_MISSING_MEETING"}
@@ -48,7 +52,7 @@ def test_iteration_limit_reports_failure(small, method):
 
 def test_unknown_method_is_rejected(small):
     with pytest.raises(ValueError, match="unknown method"):
-        build_initial(small, "magic", seed=0)
+        run(small, "magic")
 
 
 def impossible(tiny):
@@ -59,7 +63,7 @@ def impossible(tiny):
 
 
 def test_greedy_stops_after_a_full_pass_without_a_placement(tiny):
-    result = build_initial(impossible(tiny), "greedy", seed=0, max_iterations=1000)
+    result = run(impossible(tiny), "greedy", max_iterations=1000)
     left = result.timetable.slot_of.count(None)
     assert not result.success
     assert left > 0
@@ -69,7 +73,7 @@ def test_greedy_stops_after_a_full_pass_without_a_placement(tiny):
 
 
 def test_tabu_never_breaks_a_rule_even_if_it_cannot_finish(tiny):
-    result = build_initial(impossible(tiny), "tabu", seed=0, max_iterations=1000)
+    result = run(impossible(tiny), "tabu", max_iterations=1000)
     assert not result.success
     assert result.iterations == 1000
     assert codes(result.timetable) == {"H2_MISSING_MEETING"}

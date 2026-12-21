@@ -5,6 +5,7 @@ Every timetable that counts as a result is checked by the independent validator 
 
 import csv
 import json
+import random
 import statistics
 import time
 from concurrent.futures import ProcessPoolExecutor
@@ -18,10 +19,12 @@ import matplotlib.pyplot as plt
 
 from timetabling.initial import build_initial
 from timetabling.instance import load_instance
+from timetabling.search import load_settings
 from timetabling.timetable import IndexedInstance, Timetable
 from validator.check import find_violations
 
 INSTANCE_DIR = Path("data/instances")
+SOLVER_FILE = Path("config/solver.yaml")
 RESULTS_DIR = Path("results")
 FIGURES_DIR = RESULTS_DIR / "figures"
 
@@ -73,8 +76,11 @@ def run_initial(workers: int) -> None:
 def _initial_run(task: tuple[str, str, int]) -> dict:
     preset, method, seed = task
     indexed, instance_data = _load(f"{preset}_s1")
+    settings = load_settings(SOLVER_FILE)
+    max_iterations = settings.init_iterations_per_event * indexed.n_events
+    rng = random.Random(seed)
     start = time.perf_counter()
-    result = build_initial(indexed, method, seed)
+    result = build_initial(indexed, method, rng, max_iterations, settings.tabu_tenure)
     seconds = time.perf_counter() - start
     if result.success:
         require_valid(instance_data, result.timetable)

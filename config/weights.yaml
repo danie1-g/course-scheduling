@@ -1,0 +1,14 @@
+# Weights of the five objectives. Every vector must be >= 0 and sum to 1.
+
+# What the user cares about: marks one timetable of the archive as the chosen one and guides the
+# acceptance rule `single`.
+default: {time_fit: 0.2, spacing: 0.2, student_walk: 0.2, teacher_walk: 0.2, home_study: 0.2}
+
+# The acceptance rule `sweep` splits its budget evenly over these vectors.
+sweep:
+  - {time_fit: 0.2, spacing: 0.2, student_walk: 0.2, teacher_walk: 0.2, home_study: 0.2}
+  - {time_fit: 0.6, spacing: 0.1, student_walk: 0.1, teacher_walk: 0.1, home_study: 0.1}
+  - {time_fit: 0.1, spacing: 0.6, student_walk: 0.1, teacher_walk: 0.1, home_study: 0.1}
+  - {time_fit: 0.1, spacing: 0.1, student_walk: 0.6, teacher_walk: 0.1, home_study: 0.1}
+  - {time_fit: 0.1, spacing: 0.1, student_walk: 0.1, teacher_walk: 0.6, home_study: 0.1}
+  - {time_fit: 0.1, spacing: 0.1, student_walk: 0.1, teacher_walk: 0.1, home_study: 0.6}

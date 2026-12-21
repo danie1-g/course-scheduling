@@ -6,9 +6,6 @@ from typing import NamedTuple
 
 from timetabling.timetable import IndexedInstance, Timetable
 
-INIT_ITERATIONS_PER_EVENT = 20
-TABU_TENURE = 50  # iterations
-
 
 class InitialResult(NamedTuple):
     timetable: Timetable
@@ -23,14 +20,18 @@ class Option(NamedTuple):
 
 
 def build_initial(
-    indexed: IndexedInstance, method: str, seed: int, max_iterations: int | None = None
+    indexed: IndexedInstance,
+    method: str,
+    rng: random.Random,
+    max_iterations: int,
+    tabu_tenure: int,
 ) -> InitialResult:
-    """Place all events with the method "greedy" or "tabu"; the timetable never breaks a rule."""
+    """Place all events with the method "greedy" or "tabu"; the timetable never breaks a rule.
+
+    An event ejected from a slot may not return there for tabu_tenure iterations.
+    """
     if method not in ("greedy", "tabu"):
         raise ValueError(f"unknown method {method!r}")
-    if max_iterations is None:
-        max_iterations = INIT_ITERATIONS_PER_EVENT * indexed.n_events
-    rng = random.Random(seed)
     timetable = Timetable(indexed)
     queue = deque(rng.sample(range(indexed.n_events), indexed.n_events))
     tabu_until: dict[tuple[int, int], int] = {}  # (event, slot): last forbidden iteration
@@ -60,7 +61,7 @@ def build_initial(
         failed_in_a_row = 0
         slot, room, ejected = rng.choice(options)
         for other in sorted(ejected):
-            tabu_until[other, timetable.slot_of[other]] = iteration + TABU_TENURE
+            tabu_until[other, timetable.slot_of[other]] = iteration + tabu_tenure
             timetable.remove(other)
             queue.append(other)
         timetable.place(event, slot, room)
