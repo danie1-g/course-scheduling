@@ -1,0 +1,26 @@
+{
+  "meta": {"preset": "tiny", "seed": 0, "generator_version": 0, "days": 2, "periods": 4},
+  "rooms": [
+    {"id": "R01", "kind": "classroom", "x": 0, "y": 0},
+    {"id": "R02", "kind": "classroom", "x": 30, "y": 40},
+    {"id": "L01", "kind": "lab", "x": 0, "y": 40}
+  ],
+  "groups": [
+    {"id": "G01", "home_room": "R01"},
+    {"id": "G02", "home_room": "R02"}
+  ],
+  "teachers": [{"id": "T01"}, {"id": "T02"}],
+  "courses": [
+    {"id": "C001", "subject": "math", "teacher": "T01", "groups": ["G01"], "meetings": 3, "needs_lab": false},
+    {"id": "C002", "subject": "math", "teacher": "T01", "groups": ["G02"], "meetings": 1, "needs_lab": false},
+    {"id": "C003", "subject": "elective", "teacher": "T02", "groups": ["G01", "G02"], "meetings": 2, "needs_lab": false},
+    {"id": "C004", "subject": "physics", "teacher": "T02", "groups": ["G01"], "meetings": 1, "needs_lab": true}
+  ],
+  "windows": [
+    {"course": "C001", "first": 0, "last": 1},
+    {"course": "C002", "first": 0, "last": 1}
+  ],
+  "far_pairs": [["C001", "C004"]],
+  "close_pairs": [["C002", "C003"]],
+  "limits": {"max_same_course_per_day": 2, "max_group_periods": 3, "max_teacher_periods": 3}
+}

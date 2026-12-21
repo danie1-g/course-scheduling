@@ -1,0 +1,21 @@
+{
+  "instance": "tiny_s0",
+  "events": [
+    {"id": "C001-0", "course": "C001", "meeting": 0, "day": 0, "period": 0, "room": "R01"},
+    {"id": "C003-0", "course": "C003", "meeting": 0, "day": 0, "period": 1, "room": "R01"},
+    {"id": "C002-0", "course": "C002", "meeting": 0, "day": 0, "period": 2, "room": "R02"},
+    {"id": "C004-0", "course": "C004", "meeting": 0, "day": 0, "period": 3, "room": "L01"},
+    {"id": "C001-1", "course": "C001", "meeting": 1, "day": 1, "period": 0, "room": "R02"},
+    {"id": "C001-2", "course": "C001", "meeting": 2, "day": 1, "period": 1, "room": "R01"},
+    {"id": "C003-1", "course": "C003", "meeting": 1, "day": 1, "period": 2, "room": "R02"}
+  ],
+  "self_study": [
+    {"group": "G01", "day": 0, "period": 2, "room": "R01"},
+    {"group": "G01", "day": 1, "period": 3, "room": "R01"},
+    {"group": "G02", "day": 0, "period": 0, "room": "R02"},
+    {"group": "G02", "day": 0, "period": 3, "room": "R02"},
+    {"group": "G02", "day": 1, "period": 0, "room": "L01"},
+    {"group": "G02", "day": 1, "period": 1, "room": "R02"},
+    {"group": "G02", "day": 1, "period": 3, "room": "R02"}
+  ]
+}
