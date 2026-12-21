@@ -48,8 +48,9 @@ The output of `timetable solve`: the best alternatives it found, none of which d
 | `chosen` | position in `timetables` (from 0) of the one with the best score under `default` in `config/weights.yaml` |
 | `timetables` | list of timetables in the format above |
 
-`timetable validate` checks every timetable of an archive. `timetable evaluate` uses the chosen one unless
-`--index` is given.
+`timetable validate` checks every timetable of an archive. `timetable evaluate` and `timetable view` use the
+chosen one unless `--index` is given; `timetable view --tradeoff` draws the whole archive. The pictures count
+periods from 1, because people do.
 
 `solve` also writes a progress log next to the archive (`.csv` instead of `.json`) with one row per segment of
 proposals: `proposals` so far, `feasible_share` and `accepted_share` of the segment, the weight `w_...` of each
