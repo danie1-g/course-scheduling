@@ -1,0 +1,7 @@
+favored,time_fit,spacing,student_walk,teacher_walk,home_study,default_score,student_distance,teacher_distance
+balanced,0.8518,0.9214,0.8335,0.9203,1.0,0.9054,15658,5782
+time_fit,0.9228,0.7688,0.8087,0.9075,1.0,0.8816,17988,6712
+spacing,0.8451,0.933,0.8218,0.924,1.0,0.9048,16760,5510
+student_walk,0.8224,0.9313,0.8803,0.8548,1.0,0.8978,11257,10531
+teacher_walk,0.7961,0.925,0.7427,0.9753,1.0,0.8878,24198,1792
+home_study,0.8518,0.9214,0.8335,0.9203,1.0,0.9054,15658,5782
