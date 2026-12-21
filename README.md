@@ -173,7 +173,7 @@ others 0.1; walks are weekly totals in units of the room coordinates.
 | Favored | `time_fit` | `spacing` | `student_walk` | `teacher_walk` | `home_study` | Groups walk | Teachers walk |
 |---|---|---|---|---|---|---|---|
 | none (balanced) | 0.852 | 0.921 | 0.834 | 0.920 | 1.000 | 15,658 | 5,782 |
-| `time_fit` | 0.923 | 0.769 | 0.809 | 0.908 | 1.000 | 17,988 | 6,712 |
+| `time_fit` | 0.923 | 0.769 | 0.809 | 0.907 | 1.000 | 17,988 | 6,712 |
 | `spacing` | 0.845 | 0.933 | 0.822 | 0.924 | 1.000 | 16,760 | 5,510 |
 | `student_walk` | 0.822 | 0.931 | 0.880 | 0.855 | 1.000 | 11,257 | 10,531 |
 | `teacher_walk` | 0.796 | 0.925 | 0.743 | 0.975 | 1.000 | 24,198 | 1,792 |
