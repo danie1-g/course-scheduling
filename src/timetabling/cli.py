@@ -10,11 +10,17 @@ from pathlib import Path
 import yaml
 
 from timetabling.acceptance import RULES
-from timetabling.experiments import run_initial, run_operators, run_tune
+from timetabling.experiments import (
+    run_acceptance,
+    run_initial,
+    run_operators,
+    run_tradeoff,
+    run_tune,
+)
 from timetabling.generator import generate_instance
 from timetabling.instance import load_instance, save_instance
 from timetabling.objectives import evaluate, score
-from timetabling.search import Budget, load_settings, load_weights, solve
+from timetabling.search import Budget, archive_to_json, load_settings, load_weights, solve
 from timetabling.timetable import IndexedInstance, Timetable
 from timetabling.view import build_grid, plot_tradeoff, write_grid
 from validator.check import find_violations
@@ -56,8 +62,6 @@ def cmd_solve(args: argparse.Namespace) -> int:
     result = solve(indexed, settings, weights, rule, operators == "adaptive", budget, args.seed)
     elapsed = time.perf_counter() - begin
 
-    members = result.archive.members
-    chosen = result.archive.best(weights.default)
     solver = {
         "rule": rule,
         "operators": operators,
@@ -65,15 +69,7 @@ def cmd_solve(args: argparse.Namespace) -> int:
         "budget": f"{budget.amount:g} {budget.unit}",
         "elapsed_s": round(elapsed, 2),
     }
-    timetables = [
-        {
-            **Timetable.from_snapshot(indexed, member.placements).to_json(),
-            "objectives": member.objectives._asdict(),
-            "solver": solver,
-        }
-        for member in members
-    ]
-    data = {"instance": indexed.instance.name, "chosen": chosen, "timetables": timetables}
+    data = archive_to_json(indexed, result.archive, weights, solver)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(data), encoding="utf-8")
     log_file = args.out.with_suffix(".csv")
@@ -83,6 +79,7 @@ def cmd_solve(args: argparse.Namespace) -> int:
         writer.writerows(result.log)
 
     print(f"{result.log[-1]['proposals']} proposals in {elapsed:.1f} s")
+    members, chosen = result.archive.members, data["chosen"]
     print(f"stage 1 score {score(result.start, weights.default):.6f}")
     print(f"chosen score  {score(members[chosen].objectives, weights.default):.6f}")
     print(f"archive: {len(members)} timetables, number {chosen} is chosen")
@@ -155,7 +152,7 @@ def cmd_view(args: argparse.Namespace) -> int:
 
 
 def cmd_experiment(args: argparse.Namespace) -> int:
-    args.experiment(args.quick, args.workers)
+    args.experiment(args.quick, args.workers, args.instance)
     return 0
 
 
@@ -214,6 +211,8 @@ def main() -> None:
         ("initial", run_initial, "Q1: greedy against tabu for stage 1"),
         ("tune", run_tune, "start temperature of each acceptance rule"),
         ("operators", run_operators, "Q2: adaptive against uniform operator weights"),
+        ("acceptance", run_acceptance, "Q3: the three acceptance rules under equal time"),
+        ("tradeoff", run_tradeoff, "Q4: price of each wish, from the archives of Q3"),
     ):
         command = experiments.add_parser(name, help=text)
         command.set_defaults(experiment=function)
@@ -222,6 +221,9 @@ def main() -> None:
         )
         command.add_argument(
             "--workers", type=int, help="parallel processes; default: config/experiments.yaml"
+        )
+        command.add_argument(
+            "--instance", type=Path, help="only this school; default: config/experiments.yaml"
         )
 
     args = parser.parse_args()

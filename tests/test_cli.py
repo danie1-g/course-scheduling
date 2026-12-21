@@ -10,7 +10,14 @@ import numpy as np
 import pytest
 
 from timetabling.cli import main
-from timetabling.experiments import _summarize_operators, _summarize_tune, bootstrap_interval
+from timetabling.experiments import (
+    _best_for,
+    _summarize_acceptance,
+    _summarize_operators,
+    _summarize_tune,
+    bootstrap_interval,
+)
+from timetabling.objectives import Objectives, evaluate
 
 SMALL = "data/instances/small_s1.json"
 TINY = ("--instance", "tiny_instance.json", "--timetable", "tiny_timetable.json")
@@ -106,6 +113,57 @@ def test_quick_experiments_do_not_touch_results(timetable):
         ("large_s1", "uniform", "1"),
     ]
     assert Path("runs/quick/figures/q2_weights.png").exists()
+
+
+def test_tradeoff_uses_the_archives_of_the_acceptance_experiment(timetable):
+    code, _ = timetable("experiment", "tradeoff", "--quick")
+    assert "run `experiment acceptance` first" in code
+
+    options = ("--quick", "--workers", "4", "--instance", SMALL)
+    assert timetable("experiment", "acceptance", *options)[0] == 0
+    runs = rows("runs/quick/q3_acceptance.csv")
+    assert [(r["instance"], r["limit_s"], r["rule"], r["seed"]) for r in runs] == [
+        ("small_s1", "1", rule, seed) for seed in "01" for rule in ("sweep", "single", "dominance")
+    ]
+    assert len(rows("runs/quick/q3_summary.csv")) == 2 * 3  # measures x pairs of rules
+    assert Path("runs/quick/figures/q3_acceptance.png").exists()
+
+    assert timetable("experiment", "tradeoff", *options)[0] == 0
+    table = {row["favored"]: row for row in rows("runs/quick/q4_tradeoffs.csv")}
+    assert list(table) == ["balanced", *Objectives._fields]
+    best = max(table.values(), key=lambda row: float(row["default_score"]))
+    assert best["default_score"] == table["balanced"]["default_score"]
+    assert Path("runs/quick/figures/tradeoff.png").exists()
+    assert not Path("results").exists()
+
+
+def test_walks_are_converted_back_to_distances(tiny):
+    objectives = evaluate(tiny)
+    other = Objectives(0.9, 0.8, 0.9, 0.1, 0.9)
+    balanced = Objectives(0.2, 0.2, 0.2, 0.2, 0.2)
+    favor_teachers = Objectives(0.1, 0.1, 0.1, 0.6, 0.1)
+    row = _best_for(tiny.indexed, [other, objectives], balanced, favor_teachers)
+    assert row["favored"] == "teacher_walk"
+    assert row["teacher_walk"] == 0.6
+    # Worked out by hand at the top of test_objectives.py.
+    assert (row["student_distance"], row["teacher_distance"]) == (320, 140)
+
+
+def test_rules_are_compared_by_seed():
+    values = {"sweep": (0.3, 0.5), "single": (0.2, 0.3), "dominance": (0.4, 0.4)}
+    summary = _summarize_acceptance(
+        [
+            {"limit_s": 10, "rule": rule, "seed": s, "hypervolume": v[s], "best_score": 0.5}
+            for s in (0, 1)
+            for rule, v in values.items()
+        ]
+    )
+    table = {(r["measure"], r["rule_a"], r["rule_b"]): r for r in summary}
+    assert len(table) == 6
+    first = table["hypervolume", "sweep", "single"]
+    assert (first["mean_a"], first["mean_b"], first["mean_difference"]) == (0.4, 0.25, 0.15)
+    assert (first["ci_low"], first["ci_high"], first["a_wins"]) == (0.1, 0.2, 2)
+    assert table["hypervolume", "sweep", "dominance"]["a_wins"] == 1
 
 
 def test_bootstrap_interval():

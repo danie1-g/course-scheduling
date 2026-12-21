@@ -14,6 +14,7 @@ from collections.abc import Callable, Iterable, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 from functools import cache
+from itertools import combinations
 from pathlib import Path
 from typing import NamedTuple
 
@@ -21,14 +22,22 @@ import matplotlib.pyplot as plt
 import numpy as np
 import yaml
 
+from timetabling.acceptance import RULES, dominates
 from timetabling.hypervolume import hypervolume
 from timetabling.initial import build_initial
 from timetabling.instance import load_instance
-from timetabling.objectives import score
+from timetabling.objectives import Objectives, evaluate, score
 from timetabling.operators import OPERATORS
-from timetabling.search import Budget, Settings, load_settings, load_weights, solve
+from timetabling.search import (
+    Budget,
+    Settings,
+    archive_to_json,
+    load_settings,
+    load_weights,
+    solve,
+)
 from timetabling.timetable import IndexedInstance, Timetable
-from timetabling.view import MUTED_TEXT, TEXT, save_figure, style_axes
+from timetabling.view import MUTED_TEXT, TEXT, plot_tradeoff, save_figure, style_axes
 from validator.check import find_violations
 
 INSTANCE_DIR = Path("data/instances")
@@ -38,23 +47,26 @@ WEIGHTS_FILE = Path("config/weights.yaml")
 RESULTS_DIR = Path("results")
 RUNS_DIR = Path("runs")
 
-BLUE, ORANGE = "#257de0", "#f47230"
+BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
 MEASURES = ("hypervolume", "best_score")
 
 
-def _load_config(name: str, quick: bool, workers: int | None) -> tuple[dict, int, Path]:
+def _load_config(
+    name: str, quick: bool, workers: int | None, instance: Path | None
+) -> tuple[dict, int, Path]:
     """The settings of one experiment, the number of processes and the folder for the output."""
     data = yaml.safe_load(EXPERIMENTS_FILE.read_text(encoding="utf-8"))
     config = data[name]
     if quick:
         config = {**config, **data["quick"], "instances": config["instances"][:1]}
+    paths = [INSTANCE_DIR / f"{name}.json" for name in config["instances"]]
+    config["instances"] = [instance] if instance else paths
     return config, workers or data["workers"], RUNS_DIR / "quick" if quick else RESULTS_DIR
 
 
 @cache
-def _load(name: str) -> tuple[IndexedInstance, dict]:
+def _load(path: Path) -> tuple[IndexedInstance, dict]:
     """The instance for the solver and, read separately, for the validator. Once per process."""
-    path = INSTANCE_DIR / f"{name}.json"
     return IndexedInstance(load_instance(path)), json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -96,10 +108,10 @@ def _print_table(rows: list[dict]) -> None:
 Q1_METHODS = ("greedy", "tabu")
 
 
-def run_initial(quick: bool, workers: int | None) -> None:
-    config, workers, folder = _load_config("initial", quick, workers)
+def run_initial(quick: bool, workers: int | None, instance: Path | None) -> None:
+    config, workers, folder = _load_config("initial", quick, workers, instance)
     seeds = range(config["seeds"])
-    tasks = [(name, m, seed) for name in config["instances"] for m in Q1_METHODS for seed in seeds]
+    tasks = [(path, m, seed) for path in config["instances"] for m in Q1_METHODS for seed in seeds]
     rows = _run_all(_initial_run, tasks, workers)
     summary = _summarize_initial(rows)
     _print_table(summary)
@@ -108,9 +120,9 @@ def run_initial(quick: bool, workers: int | None) -> None:
     _plot_initial(summary, folder / "figures/q1_initial.png")
 
 
-def _initial_run(task: tuple[str, str, int]) -> dict:
-    name, method, seed = task
-    indexed, instance_data = _load(name)
+def _initial_run(task: tuple[Path, str, int]) -> dict:
+    path, method, seed = task
+    indexed, instance_data = _load(path)
     settings = load_settings(SOLVER_FILE)
     max_iterations = settings.init_iterations_per_event * indexed.n_events
     rng = random.Random(seed)
@@ -181,13 +193,15 @@ def _plot_initial(summary: list[dict], path: Path) -> None:
     save_figure(fig, path, top=0.92)
 
 
-# One run of both stages, shared by the tuning and by Q2
+# One run of both stages, shared by the tuning, Q2 and Q3
 
 
 class SearchTask(NamedTuple):
-    instance: str
-    settings: Settings  # with the rule, the operators, the iterations and the temperatures
+    instance: Path
+    settings: Settings  # with the rule, the operators and the temperatures
+    budget: Budget
     seed: int
+    archive_file: Path | None = None  # where to keep the archive, if it is needed again
 
 
 def _search_run(task: SearchTask) -> tuple[dict, list[dict]]:
@@ -195,14 +209,19 @@ def _search_run(task: SearchTask) -> tuple[dict, list[dict]]:
     indexed, instance_data = _load(task.instance)
     settings = task.settings
     weights = load_weights(WEIGHTS_FILE)
-    budget = Budget(settings.iterations, "iterations")
     adaptive = settings.operators == "adaptive"
     start = time.perf_counter()
-    result = solve(indexed, settings, weights, settings.accept, adaptive, budget, task.seed)
+    result = solve(indexed, settings, weights, settings.accept, adaptive, task.budget, task.seed)
     seconds = time.perf_counter() - start
     members = result.archive.members
     for member in members:
         require_valid(instance_data, Timetable.from_snapshot(indexed, member.placements))
+    if task.archive_file:
+        solver = {"rule": settings.accept, "operators": settings.operators, "seed": task.seed}
+        solver |= {"budget": f"{task.budget.amount:g} {task.budget.unit}"}
+        data = archive_to_json(indexed, result.archive, weights, solver)
+        task.archive_file.parent.mkdir(parents=True, exist_ok=True)
+        task.archive_file.write_text(json.dumps(data), encoding="utf-8")
     quality = {
         "hypervolume": round(hypervolume(m.objectives for m in members), 5),
         "best_score": round(max(score(m.objectives, weights.default) for m in members), 6),
@@ -215,24 +234,26 @@ def _search_run(task: SearchTask) -> tuple[dict, list[dict]]:
 # Tuning: the start temperature of each acceptance rule
 
 
-def run_tune(quick: bool, workers: int | None) -> None:
+def run_tune(quick: bool, workers: int | None, instance: Path | None) -> None:
     """The chosen values go into config/solver.yaml by hand."""
-    config, workers, folder = _load_config("tune", quick, workers)
-    base = replace(load_settings(SOLVER_FILE), iterations=config["iterations"])
+    config, workers, folder = _load_config("tune", quick, workers, instance)
+    base = load_settings(SOLVER_FILE)
+    budget = Budget(config["iterations"], "iterations")
     tasks = [
         SearchTask(
-            name,
+            path,
             replace(
                 base,
                 accept=variant["rule"],
                 operators=variant["operators"],
                 temperature={variant["rule"]: (start, start / 100)},
             ),
+            budget,
             seed,
         )
         for variant in config["variants"]
         for start in variant["start_temperatures"]
-        for name in config["instances"]
+        for path in config["instances"]
         for seed in range(config["seeds"])
     ]
     rows = [
@@ -240,7 +261,7 @@ def run_tune(quick: bool, workers: int | None) -> None:
             "rule": task.settings.accept,
             "operators": task.settings.operators,
             "start_temperature": task.settings.temperature[task.settings.accept][0],
-            "instance": task.instance,
+            "instance": task.instance.stem,
             "seed": task.seed,
             **quality,
         }
@@ -275,18 +296,19 @@ def _summarize_tune(rows: list[dict]) -> list[dict]:
 # Q2: do adaptive operator weights beat fixed uniform weights?
 
 
-def run_operators(quick: bool, workers: int | None) -> None:
-    config, workers, folder = _load_config("operators", quick, workers)
-    base = replace(load_settings(SOLVER_FILE), accept="sweep", iterations=config["iterations"])
+def run_operators(quick: bool, workers: int | None, instance: Path | None) -> None:
+    config, workers, folder = _load_config("operators", quick, workers, instance)
+    base = replace(load_settings(SOLVER_FILE), accept="sweep")
+    budget = Budget(config["iterations"], "iterations")
     tasks = [
-        SearchTask(name, replace(base, operators=operators), seed)
-        for name in config["instances"]
+        SearchTask(path, replace(base, operators=operators), budget, seed)
+        for path in config["instances"]
         for seed in range(config["seeds"])
         for operators in ("adaptive", "uniform")
     ]
     results = _run_all(_search_run, tasks, workers)
     rows = [
-        {"instance": t.instance, "operators": t.settings.operators, "seed": t.seed, **quality}
+        {"instance": t.instance.stem, "operators": t.settings.operators, "seed": t.seed, **quality}
         for t, (quality, _) in zip(tasks, results, strict=True)
     ]
     summary = _summarize_operators(rows)
@@ -299,7 +321,7 @@ def run_operators(quick: bool, workers: int | None) -> None:
         for t, (_, log) in zip(tasks, results, strict=True)
         if (t.instance, t.settings.operators) == (shown, "adaptive")
     ]
-    _plot_weights(logs, shown, folder / "figures/q2_weights.png")
+    _plot_weights(logs, shown.stem, folder / "figures/q2_weights.png")
 
 
 def _summarize_operators(rows: list[dict]) -> list[dict]:
@@ -313,7 +335,6 @@ def _summarize_operators(rows: list[dict]) -> list[dict]:
             pairs = _distinct((r["instance"], r["seed"]) for r in runs)
             adaptive = np.array([values[(*pair, "adaptive")] for pair in pairs])
             uniform = np.array([values[(*pair, "uniform")] for pair in pairs])
-            low, high = bootstrap_interval(adaptive - uniform)
             summary.append(
                 {
                     "preset": preset,
@@ -321,13 +342,21 @@ def _summarize_operators(rows: list[dict]) -> list[dict]:
                     "pairs": len(pairs),
                     "mean_adaptive": round(adaptive.mean(), 5),
                     "mean_uniform": round(uniform.mean(), 5),
-                    "mean_difference": round((adaptive - uniform).mean(), 5),
-                    "ci_low": round(low, 5),
-                    "ci_high": round(high, 5),
+                    **_mean_difference(adaptive, uniform),
                     "adaptive_wins": int((adaptive > uniform).sum()),
                 }
             )
     return summary
+
+
+def _mean_difference(a: np.ndarray, b: np.ndarray) -> dict:
+    """Mean of a - b with its 95% interval; a[i] and b[i] are a pair."""
+    low, high = bootstrap_interval(a - b)
+    return {
+        "mean_difference": round((a - b).mean(), 5),
+        "ci_low": round(low, 5),
+        "ci_high": round(high, 5),
+    }
 
 
 def bootstrap_interval(differences: np.ndarray) -> tuple[float, float]:
@@ -364,3 +393,154 @@ def _plot_weights(logs: list[list[dict]], instance: str, path: Path) -> None:
         fontsize=10,
     )
     save_figure(fig, path)
+
+
+# Q3: under equal time, which acceptance rule is best?
+
+
+def run_acceptance(quick: bool, workers: int | None, instance: Path | None) -> None:
+    config, workers, folder = _load_config("acceptance", quick, workers, instance)
+    path = config["instances"][0]
+    base = load_settings(SOLVER_FILE)
+    longest = max(config["seconds"])
+    # The rules take turns, so that a slow moment of the computer hits all of them.
+    tasks = [
+        SearchTask(
+            path,
+            replace(base, accept=rule),
+            Budget(seconds, "seconds"),
+            seed,
+            _archive_file(folder, path, seed) if (rule, seconds) == ("sweep", longest) else None,
+        )
+        for seconds in config["seconds"]
+        for seed in range(config["seeds"])
+        for rule in RULES
+    ]
+    rows = [
+        {
+            "instance": task.instance.stem,
+            "limit_s": task.budget.amount,
+            "rule": task.settings.accept,
+            "seed": task.seed,
+            "proposals": log[-1]["proposals"],
+            **quality,
+        }
+        for task, (quality, log) in zip(tasks, _run_all(_search_run, tasks, workers), strict=True)
+    ]
+    summary = _summarize_acceptance(rows)
+    _print_table(summary)
+    _write_csv(folder / "q3_acceptance.csv", rows)
+    _write_csv(folder / "q3_summary.csv", summary)
+    _plot_acceptance(rows, folder / "figures/q3_acceptance.png")
+
+
+def _archive_file(folder: Path, instance: Path, seed: int) -> Path:
+    """Where Q3 keeps the archives of its longest `sweep` runs for Q4. Too large to commit."""
+    runs = RUNS_DIR / "q3" if folder == RESULTS_DIR else folder / "q3"
+    return runs / f"{instance.stem}_sweep_{seed}.json"
+
+
+def _summarize_acceptance(rows: list[dict]) -> list[dict]:
+    """Every pair of rules under every time limit, paired by seed."""
+    summary = []
+    for seconds in _distinct(row["limit_s"] for row in rows):
+        for measure in MEASURES:
+            values = {
+                rule: np.array(
+                    [r[measure] for r in rows if (r["limit_s"], r["rule"]) == (seconds, rule)]
+                )
+                for rule in RULES
+            }
+            for a, b in combinations(RULES, 2):
+                summary.append(
+                    {
+                        "limit_s": seconds,
+                        "measure": measure,
+                        "rule_a": a,
+                        "rule_b": b,
+                        "pairs": len(values[a]),
+                        "mean_a": round(values[a].mean(), 5),
+                        "mean_b": round(values[b].mean(), 5),
+                        **_mean_difference(values[a], values[b]),
+                        "a_wins": int((values[a] > values[b]).sum()),
+                    }
+                )
+    return summary
+
+
+def _plot_acceptance(rows: list[dict], path: Path) -> None:
+    """Both measures against the time limit: every run (dots) and the mean per rule (line)."""
+    limits = _distinct(row["limit_s"] for row in rows)
+    titles = ("Set of timetables: hypervolume", "Best single timetable: weighted score")
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.8), facecolor="white")
+    for ax, measure, title in zip(axes, MEASURES, titles, strict=True):
+        for rule, color in zip(RULES, (BLUE, ORANGE, AQUA), strict=True):
+            runs = [r for r in rows if r["rule"] == rule]
+            means = [statistics.mean(r[measure] for r in runs if r["limit_s"] == s) for s in limits]
+            ax.scatter(
+                [r["limit_s"] for r in runs],
+                [r[measure] for r in runs],
+                s=14,
+                color=color,
+                alpha=0.35,
+                linewidths=0,
+            )
+            ax.plot(limits, means, color=color, linewidth=2, marker="o", markersize=6, label=rule)
+        ax.set_xscale("log")
+        ax.set_xticks(limits, [f"{s} s" for s in limits])
+        ax.minorticks_off()
+        ax.set_title(title, loc="left", fontsize=10, color=TEXT)
+        style_axes(ax)
+        ax.tick_params(labelsize=9)
+    fig.supxlabel("time limit per run", color=TEXT, fontsize=10)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper left", ncols=3, frameon=False, labelcolor=TEXT)
+    save_figure(fig, path, top=0.92)
+
+
+# Q4: what does each wish cost the others?
+
+
+def run_tradeoff(quick: bool, workers: int | None, instance: Path | None) -> None:
+    """Uses the archives that Q3 has kept; they are all validated again. Needs no processes."""
+    config, _, folder = _load_config("acceptance", quick, workers, instance)
+    path = config["instances"][0]
+    indexed, instance_data = _load(path)
+    weights = load_weights(WEIGHTS_FILE)
+    found = set()
+    for seed in range(config["seeds"]):
+        file = _archive_file(folder, path, seed)
+        if not file.exists():
+            raise SystemExit(f"{file.as_posix()} is missing: run `experiment acceptance` first")
+        for data in json.loads(file.read_text(encoding="utf-8"))["timetables"]:
+            timetable = Timetable.from_json(indexed, data)
+            require_valid(instance_data, timetable)
+            found.add(evaluate(timetable))
+    # Members of one archive never dominate each other, but members of two archives may.
+    front = sorted(o for o in found if not any(dominates(other, o) for other in found))
+    rows = [_best_for(indexed, front, weights.default, vector) for vector in weights.sweep]
+    _print_table(rows)
+    _write_csv(folder / "q4_tradeoffs.csv", rows)
+    chosen = max(range(len(front)), key=lambda i: score(front[i], weights.default))
+    heading = f"{len(front)} alternative timetables for {path.stem}"
+    plot_tradeoff(front, chosen, heading, folder / "figures/tradeoff.png")
+
+
+def _best_for(
+    indexed: IndexedInstance, front: list[Objectives], default: Objectives, vector: Objectives
+) -> dict:
+    """The best timetable for one weight vector, and how far everybody walks in it."""
+    best = max(front, key=lambda o: score(o, vector))
+    highest = max(vector)
+    favored = "balanced" if min(vector) == highest else vector._fields[vector.index(highest)]
+    # The walks of docs/formulation.md, section 4, in units of the room coordinates.
+    steps = len(indexed.instance.groups) * indexed.n_days * (indexed.n_periods - 1)
+    return {
+        "favored": favored,
+        **{name: round(value, 4) for name, value in best._asdict().items()},
+        "default_score": round(score(best, default), 4),
+        "student_distance": round((1 - best.student_walk) * indexed.max_distance * steps),
+        "teacher_distance": round(
+            (1 - best.teacher_walk) * indexed.max_distance * indexed.n_events
+        ),
+    }

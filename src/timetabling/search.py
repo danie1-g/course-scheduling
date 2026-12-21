@@ -155,6 +155,25 @@ def improve(
     return SearchResult(start, archive, segments.log)
 
 
+def archive_to_json(
+    indexed: IndexedInstance, archive: Archive, weights: Weights, solver: dict
+) -> dict:
+    """The archive in the format of docs/formats.md. `solver` says how it was found."""
+    timetables = [
+        {
+            **Timetable.from_snapshot(indexed, member.placements).to_json(),
+            "objectives": member.objectives._asdict(),
+            "solver": solver,
+        }
+        for member in archive.members
+    ]
+    return {
+        "instance": indexed.instance.name,
+        "chosen": archive.best(weights.default),
+        "timetables": timetables,
+    }
+
+
 def _progress(budget: Budget, part: int, n_parts: int) -> Iterator[float]:
     """One value per proposal: the used share, from 0 to 1, of this part's share of the budget."""
     if budget.unit == "iterations":
