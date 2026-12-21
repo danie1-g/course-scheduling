@@ -220,15 +220,25 @@ def run_tune(quick: bool, workers: int | None) -> None:
     config, workers, folder = _load_config("tune", quick, workers)
     base = replace(load_settings(SOLVER_FILE), iterations=config["iterations"])
     tasks = [
-        SearchTask(name, replace(base, accept=rule, temperature={rule: (start, start / 100)}), seed)
-        for rule, starts in config["start_temperatures"].items()
-        for start in starts
+        SearchTask(
+            name,
+            replace(
+                base,
+                accept=variant["rule"],
+                operators=variant["operators"],
+                temperature={variant["rule"]: (start, start / 100)},
+            ),
+            seed,
+        )
+        for variant in config["variants"]
+        for start in variant["start_temperatures"]
         for name in config["instances"]
         for seed in range(config["seeds"])
     ]
     rows = [
         {
             "rule": task.settings.accept,
+            "operators": task.settings.operators,
             "start_temperature": task.settings.temperature[task.settings.accept][0],
             "instance": task.instance,
             "seed": task.seed,
@@ -243,14 +253,16 @@ def run_tune(quick: bool, workers: int | None) -> None:
 
 
 def _summarize_tune(rows: list[dict]) -> list[dict]:
-    """One row per rule and temperature; the highest mean hypervolume of a rule is chosen."""
+    """One row per variant and temperature; the highest mean hypervolume of a variant is chosen."""
     summary = []
-    for rule in _distinct(row["rule"] for row in rows):
+    for rule, operators in _distinct((row["rule"], row["operators"]) for row in rows):
+        variant = {"rule": rule, "operators": operators}
+        all_runs = [r for r in rows if (r["rule"], r["operators"]) == (rule, operators)]
         table = []
-        for start in _distinct(row["start_temperature"] for row in rows if row["rule"] == rule):
-            runs = [r for r in rows if (r["rule"], r["start_temperature"]) == (rule, start)]
+        for start in _distinct(row["start_temperature"] for row in all_runs):
+            runs = [r for r in all_runs if r["start_temperature"] == start]
             means = {f"mean_{m}": statistics.mean(r[m] for r in runs) for m in MEASURES}
-            table.append({"rule": rule, "start_temperature": start, "runs": len(runs), **means})
+            table.append({**variant, "start_temperature": start, "runs": len(runs), **means})
         highest = max(row["mean_hypervolume"] for row in table)
         for row in table:
             row["chosen"] = int(row["mean_hypervolume"] == highest)

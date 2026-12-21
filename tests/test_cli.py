@@ -138,10 +138,10 @@ def test_operators_are_compared_in_pairs():
     assert table["all", "best_score"]["mean_difference"] == 0
 
 
-def test_tuning_chooses_the_highest_mean_hypervolume_of_each_rule():
-    def run(rule, start, hypervolume, best_score):
+def test_tuning_chooses_the_highest_mean_hypervolume_of_each_variant():
+    def run(rule, start, hypervolume, best_score, operators="adaptive"):
         values = {"hypervolume": hypervolume, "best_score": best_score}
-        return {"rule": rule, "start_temperature": start, **values}
+        return {"rule": rule, "operators": operators, "start_temperature": start, **values}
 
     summary = _summarize_tune(
         [
@@ -151,10 +151,14 @@ def test_tuning_chooses_the_highest_mean_hypervolume_of_each_rule():
             run("sweep", 0.3, 0.3, 0.1),
             run("single", 0.1, 0.1, 0.5),
             run("single", 0.3, 0.05, 0.6),
+            run("sweep", 0.1, 0.9, 0.5, "uniform"),
+            run("sweep", 0.3, 0.8, 0.5, "uniform"),
         ]
     )
-    assert [(r["rule"], r["start_temperature"]) for r in summary if r["chosen"]] == [
-        ("sweep", 0.3),
-        ("single", 0.1),
+    chosen = [r for r in summary if r["chosen"]]
+    assert [(r["rule"], r["operators"], r["start_temperature"]) for r in chosen] == [
+        ("sweep", "adaptive", 0.3),
+        ("single", "adaptive", 0.1),
+        ("sweep", "uniform", 0.1),
     ]
     assert summary[0]["mean_hypervolume"] == 0.3

@@ -13,15 +13,17 @@ initial:
 # Start temperature of each acceptance rule: 0.3, 1 and 3 times the value from the sizing test, then
 # two lower values (0.09 and 0.03 times), because 0.3 was the best of the first three for every rule.
 # The end temperature is always 1/100 of the start temperature.
-# Chosen for every rule: the highest mean hypervolume; the best score is only reported.
+# Chosen for every variant: the highest mean hypervolume; the best score is only reported.
 tune:
   instances: [small_s0, medium_s0, large_s0]
   seeds: 3
   iterations: 500000
-  start_temperatures:
-    sweep: [0.00009, 0.00027, 0.0009, 0.003, 0.009]
-    single: [0.00009, 0.00027, 0.0009, 0.003, 0.009]
-    dominance: [0.0015, 0.0045, 0.015, 0.05, 0.15]
+  variants:
+    - {rule: sweep, operators: adaptive, start_temperatures: [0.00009, 0.00027, 0.0009, 0.003, 0.009]}
+    - {rule: single, operators: adaptive, start_temperatures: [0.00009, 0.00027, 0.0009, 0.003, 0.009]}
+    - {rule: dominance, operators: adaptive, start_temperatures: [0.0015, 0.0045, 0.015, 0.05, 0.15]}
+    # For a fair comparison in Q2
+    - {rule: sweep, operators: uniform, start_temperatures: [0.00009, 0.00027, 0.0009, 0.003, 0.009]}
 
 # Q2: adaptive against uniform operator weights. The figure shows the first instance.
 operators:
