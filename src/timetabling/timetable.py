@@ -10,6 +10,9 @@ import math
 
 from timetabling.instance import Instance
 
+# Slot and room of every event: all that is needed to rebuild a timetable.
+Placements = tuple[tuple[int | None, ...], tuple[int | None, ...]]
+
 
 class IndexedInstance:
     """An instance with ids replaced by numbers, plus tables that all its timetables share."""
@@ -160,6 +163,17 @@ class Timetable:
                         rooms[group][slot] = room
                         break
         return rooms
+
+    def snapshot(self) -> Placements:
+        return tuple(self.slot_of), tuple(self.room_of)
+
+    @classmethod
+    def from_snapshot(cls, indexed: IndexedInstance, placements: Placements) -> "Timetable":
+        timetable = cls(indexed)
+        for event, (slot, room) in enumerate(zip(*placements, strict=True)):
+            if slot is not None:
+                timetable.place(event, slot, room)
+        return timetable
 
     def hash(self) -> str:
         """Equal for equal placements, in every run and on every computer (unlike hash())."""
