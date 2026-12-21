@@ -1,0 +1,7 @@
+preset,method,runs,failures,median_iterations,median_seconds
+small,greedy,100,19,162.0,0.021
+small,tabu,100,0,162.0,0.0212
+medium,greedy,100,45,324.0,0.0442
+medium,tabu,100,0,324.0,0.0474
+large,greedy,100,56,541.0,0.0783
+large,tabu,100,0,541.0,0.0799
