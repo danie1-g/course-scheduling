@@ -156,7 +156,9 @@ return A
 **Adaptive weights.** At the end of each segment, q_j = (total reward of j) / (proposals by j), scaled so that
 Σ q_j = 1 (uniform if all are 0). Then w_j ← (1 − ρ) w_j + ρ q_j with ρ = 0.2, each w_j is raised to at least
 0.05, and the weights are rescaled to sum to 1. Discarded proposals count as uses, so an operator that mostly
-proposes impossible changes loses weight. The `uniform` setting switches this off (w_j = 0.2) for the ablation.
+proposes impossible changes loses weight. The `uniform` setting switches this off (w_j = 0.2).
+`uniform` is the default, because adaptive weights did not win the comparison in question Q2
+(`results/q2_summary.csv`).
 
 **Archive.** At most `archive_max` = 200 members. When it is full, a random member leaves, but never one that is
 the best member for any weight vector in the sweep list.

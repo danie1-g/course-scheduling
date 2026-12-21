@@ -2,7 +2,7 @@
 
 # Defaults of `timetable solve`, used when the option is not given
 accept: sweep          # sweep, single or dominance
-operators: adaptive    # adaptive or uniform
+operators: uniform     # adaptive or uniform; Q2 (results/q2_summary.csv) decided
 iterations: 500000     # proposals
 
 # Stage 1
