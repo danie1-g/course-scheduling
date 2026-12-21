@@ -174,8 +174,9 @@ time budget (of the current segment of the sweep, for `sweep`).
 | `sweep` | the same, but the budget is split evenly over a list of weight vectors (balanced, plus one per objective with weight 0.6 on it and 0.1 on the others). Each part starts from the archive member with the best score under its own vector | same |
 | `dominance` | (number of members of A ∪ {x, x'} that dominate x' minus the number that dominate x) / (size of that set) | same |
 
-Default: `sweep`, because users need a set of alternatives as well as one good timetable. The experiment in
-milestone M6 checks whether that default is justified.
+Default: `sweep`, because users need a set of alternatives as well as one good timetable. Question Q3
+(`results/q3_summary.csv`) supports it: `sweep` has the highest hypervolume under equal time, while `single` finds a
+slightly better single timetable.
 
 ## 6. Building blocks and sources
 
