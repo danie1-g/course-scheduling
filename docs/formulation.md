@@ -194,7 +194,8 @@ tuning instances (`*_s0`), never on the instances used for results.
 
 The start temperatures were tuned with five values per acceptance rule and the highest mean hypervolume decided
 (`results/tuning.csv`). The lowest value won for all three rules, so the best temperature may be lower still, but
-for `single` and `sweep` the last step down changed little.
+for `single` and `sweep` the last step down changed little. The same value is best for `sweep` with `uniform`
+operators, so question Q2 compares both settings at their best tested temperature.
 
 | Parameter | Default |
 |---|---|
