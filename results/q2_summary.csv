@@ -1,0 +1,9 @@
+preset,measure,pairs,mean_adaptive,mean_uniform,mean_difference,ci_low,ci_high,adaptive_wins
+large,hypervolume,15,0.39459,0.4037,-0.00911,-0.01743,-0.0006,5
+large,best_score,15,0.79395,0.78943,0.00452,0.00089,0.00822,12
+medium,hypervolume,15,0.52215,0.52631,-0.00417,-0.01485,0.00574,6
+medium,best_score,15,0.83772,0.83496,0.00276,-0.00259,0.00758,11
+small,hypervolume,15,0.68101,0.69047,-0.00945,-0.02132,0.00179,5
+small,best_score,15,0.88624,0.88949,-0.00325,-0.00833,0.00182,5
+all,hypervolume,45,0.53258,0.54016,-0.00758,-0.0137,-0.00169,16
+all,best_score,45,0.8393,0.83796,0.00134,-0.00154,0.00413,28
