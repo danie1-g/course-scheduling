@@ -8,7 +8,9 @@ from pathlib import Path
 import yaml
 
 from timetabling.generator import generate_instance
-from timetabling.instance import save_instance
+from timetabling.instance import load_instance, save_instance
+from timetabling.objectives import evaluate
+from timetabling.timetable import IndexedInstance, Timetable
 from validator.check import find_violations
 
 PRESETS_FILE = Path("config/instance_presets.yaml")
@@ -47,6 +49,17 @@ def cmd_validate(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_evaluate(args: argparse.Namespace) -> int:
+    # The objectives are only defined for a timetable that keeps all hard rules.
+    if cmd_validate(args) != 0:
+        return 1
+    indexed = IndexedInstance(load_instance(args.instance))
+    timetable = Timetable.from_json(indexed, json.loads(args.timetable.read_text(encoding="utf-8")))
+    for name, value in evaluate(timetable)._asdict().items():
+        print(f"{name:<13} {value:.6f}")
+    return 0
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="timetable", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -61,9 +74,12 @@ def main() -> None:
     generate.set_defaults(run=cmd_generate)
 
     validate = commands.add_parser("validate", help="check every hard rule of a timetable")
-    validate.add_argument("--instance", type=Path, required=True)
-    validate.add_argument("--timetable", type=Path, required=True)
     validate.set_defaults(run=cmd_validate)
+    evaluate_ = commands.add_parser("evaluate", help="print the five objectives of a timetable")
+    evaluate_.set_defaults(run=cmd_evaluate)
+    for command in (validate, evaluate_):
+        command.add_argument("--instance", type=Path, required=True)
+        command.add_argument("--timetable", type=Path, required=True)
 
     args = parser.parse_args()
     sys.exit(args.run(args))

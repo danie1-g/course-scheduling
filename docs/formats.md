@@ -57,3 +57,6 @@ validator ignores `id`, `objectives` and `solver`, and the last two may be missi
 
 The validator does not check which free room a self-study group gets, because that is a choice of the solver
 and not a hard rule.
+
+`timetable evaluate` prints the objectives of a valid timetable. It derives self-study again by the rule in
+section 3 of [formulation.md](formulation.md) and does not read the `self_study` list of the file.
