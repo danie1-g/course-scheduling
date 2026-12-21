@@ -1,0 +1,16 @@
+# Size of each generated school. The curriculum is the same for every preset (see generator.py).
+# There is one classroom per group (its home room), plus the labs.
+presets:
+  small:
+    groups: 6
+    labs: 2
+  medium:
+    groups: 12
+    labs: 3
+  large:
+    groups: 20
+    labs: 4
+
+# `timetable generate --all` builds every preset with every seed.
+# Seed 0 is for tuning only; results come from the other seeds.
+seeds: [0, 1, 2, 3]

@@ -1,0 +1,2243 @@
+{
+  "meta": {
+    "preset": "large",
+    "seed": 2,
+    "generator_version": 1,
+    "days": 5,
+    "periods": 8
+  },
+  "rooms": [
+    {
+      "id": "R01",
+      "kind": "classroom",
+      "x": 7,
+      "y": 11
+    },
+    {
+      "id": "R02",
+      "kind": "classroom",
+      "x": 10,
+      "y": 46
+    },
+    {
+      "id": "R03",
+      "kind": "classroom",
+      "x": 21,
+      "y": 94
+    },
+    {
+      "id": "R04",
+      "kind": "classroom",
+      "x": 85,
+      "y": 39
+    },
+    {
+      "id": "R05",
+      "kind": "classroom",
+      "x": 32,
+      "y": 77
+    },
+    {
+      "id": "R06",
+      "kind": "classroom",
+      "x": 27,
+      "y": 77
+    },
+    {
+      "id": "R07",
+      "kind": "classroom",
+      "x": 4,
+      "y": 74
+    },
+    {
+      "id": "R08",
+      "kind": "classroom",
+      "x": 87,
+      "y": 20
+    },
+    {
+      "id": "R09",
+      "kind": "classroom",
+      "x": 55,
+      "y": 81
+    },
+    {
+      "id": "R10",
+      "kind": "classroom",
+      "x": 50,
+      "y": 92
+    },
+    {
+      "id": "R11",
+      "kind": "classroom",
+      "x": 65,
+      "y": 47
+    },
+    {
+      "id": "R12",
+      "kind": "classroom",
+      "x": 69,
+      "y": 56
+    },
+    {
+      "id": "R13",
+      "kind": "classroom",
+      "x": 64,
+      "y": 34
+    },
+    {
+      "id": "R14",
+      "kind": "classroom",
+      "x": 4,
+      "y": 3
+    },
+    {
+      "id": "R15",
+      "kind": "classroom",
+      "x": 46,
+      "y": 59
+    },
+    {
+      "id": "R16",
+      "kind": "classroom",
+      "x": 40,
+      "y": 48
+    },
+    {
+      "id": "R17",
+      "kind": "classroom",
+      "x": 54,
+      "y": 67
+    },
+    {
+      "id": "R18",
+      "kind": "classroom",
+      "x": 21,
+      "y": 71
+    },
+    {
+      "id": "R19",
+      "kind": "classroom",
+      "x": 22,
+      "y": 30
+    },
+    {
+      "id": "R20",
+      "kind": "classroom",
+      "x": 29,
+      "y": 3
+    },
+    {
+      "id": "L01",
+      "kind": "lab",
+      "x": 22,
+      "y": 41
+    },
+    {
+      "id": "L02",
+      "kind": "lab",
+      "x": 22,
+      "y": 17
+    },
+    {
+      "id": "L03",
+      "kind": "lab",
+      "x": 65,
+      "y": 65
+    },
+    {
+      "id": "L04",
+      "kind": "lab",
+      "x": 46,
+      "y": 65
+    }
+  ],
+  "groups": [
+    {
+      "id": "G01",
+      "home_room": "R01"
+    },
+    {
+      "id": "G02",
+      "home_room": "R02"
+    },
+    {
+      "id": "G03",
+      "home_room": "R03"
+    },
+    {
+      "id": "G04",
+      "home_room": "R04"
+    },
+    {
+      "id": "G05",
+      "home_room": "R05"
+    },
+    {
+      "id": "G06",
+      "home_room": "R06"
+    },
+    {
+      "id": "G07",
+      "home_room": "R07"
+    },
+    {
+      "id": "G08",
+      "home_room": "R08"
+    },
+    {
+      "id": "G09",
+      "home_room": "R09"
+    },
+    {
+      "id": "G10",
+      "home_room": "R10"
+    },
+    {
+      "id": "G11",
+      "home_room": "R11"
+    },
+    {
+      "id": "G12",
+      "home_room": "R12"
+    },
+    {
+      "id": "G13",
+      "home_room": "R13"
+    },
+    {
+      "id": "G14",
+      "home_room": "R14"
+    },
+    {
+      "id": "G15",
+      "home_room": "R15"
+    },
+    {
+      "id": "G16",
+      "home_room": "R16"
+    },
+    {
+      "id": "G17",
+      "home_room": "R17"
+    },
+    {
+      "id": "G18",
+      "home_room": "R18"
+    },
+    {
+      "id": "G19",
+      "home_room": "R19"
+    },
+    {
+      "id": "G20",
+      "home_room": "R20"
+    }
+  ],
+  "teachers": [
+    {
+      "id": "T01"
+    },
+    {
+      "id": "T02"
+    },
+    {
+      "id": "T03"
+    },
+    {
+      "id": "T04"
+    },
+    {
+      "id": "T05"
+    },
+    {
+      "id": "T06"
+    },
+    {
+      "id": "T07"
+    },
+    {
+      "id": "T08"
+    },
+    {
+      "id": "T09"
+    },
+    {
+      "id": "T10"
+    },
+    {
+      "id": "T11"
+    },
+    {
+      "id": "T12"
+    },
+    {
+      "id": "T13"
+    },
+    {
+      "id": "T14"
+    },
+    {
+      "id": "T15"
+    },
+    {
+      "id": "T16"
+    },
+    {
+      "id": "T17"
+    },
+    {
+      "id": "T18"
+    },
+    {
+      "id": "T19"
+    },
+    {
+      "id": "T20"
+    },
+    {
+      "id": "T21"
+    },
+    {
+      "id": "T22"
+    },
+    {
+      "id": "T23"
+    },
+    {
+      "id": "T24"
+    },
+    {
+      "id": "T25"
+    },
+    {
+      "id": "T26"
+    },
+    {
+      "id": "T27"
+    },
+    {
+      "id": "T28"
+    },
+    {
+      "id": "T29"
+    },
+    {
+      "id": "T30"
+    },
+    {
+      "id": "T31"
+    },
+    {
+      "id": "T32"
+    },
+    {
+      "id": "T33"
+    },
+    {
+      "id": "T34"
+    },
+    {
+      "id": "T35"
+    },
+    {
+      "id": "T36"
+    },
+    {
+      "id": "T37"
+    }
+  ],
+  "courses": [
+    {
+      "id": "C001",
+      "subject": "math",
+      "teacher": "T02",
+      "groups": [
+        "G01"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C002",
+      "subject": "math",
+      "teacher": "T03",
+      "groups": [
+        "G02"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C003",
+      "subject": "math",
+      "teacher": "T01",
+      "groups": [
+        "G03"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C004",
+      "subject": "math",
+      "teacher": "T05",
+      "groups": [
+        "G04"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C005",
+      "subject": "math",
+      "teacher": "T05",
+      "groups": [
+        "G05"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C006",
+      "subject": "math",
+      "teacher": "T04",
+      "groups": [
+        "G06"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C007",
+      "subject": "math",
+      "teacher": "T02",
+      "groups": [
+        "G07"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C008",
+      "subject": "math",
+      "teacher": "T04",
+      "groups": [
+        "G08"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C009",
+      "subject": "math",
+      "teacher": "T04",
+      "groups": [
+        "G09"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C010",
+      "subject": "math",
+      "teacher": "T07",
+      "groups": [
+        "G10"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C011",
+      "subject": "math",
+      "teacher": "T02",
+      "groups": [
+        "G11"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C012",
+      "subject": "math",
+      "teacher": "T05",
+      "groups": [
+        "G12"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C013",
+      "subject": "math",
+      "teacher": "T01",
+      "groups": [
+        "G13"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C014",
+      "subject": "math",
+      "teacher": "T06",
+      "groups": [
+        "G14"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C015",
+      "subject": "math",
+      "teacher": "T01",
+      "groups": [
+        "G15"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C016",
+      "subject": "math",
+      "teacher": "T03",
+      "groups": [
+        "G16"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C017",
+      "subject": "math",
+      "teacher": "T07",
+      "groups": [
+        "G17"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C018",
+      "subject": "math",
+      "teacher": "T06",
+      "groups": [
+        "G18"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C019",
+      "subject": "math",
+      "teacher": "T06",
+      "groups": [
+        "G19"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C020",
+      "subject": "math",
+      "teacher": "T03",
+      "groups": [
+        "G20"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C021",
+      "subject": "literature",
+      "teacher": "T11",
+      "groups": [
+        "G01"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C022",
+      "subject": "literature",
+      "teacher": "T09",
+      "groups": [
+        "G02"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C023",
+      "subject": "literature",
+      "teacher": "T10",
+      "groups": [
+        "G03"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C024",
+      "subject": "literature",
+      "teacher": "T13",
+      "groups": [
+        "G04"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C025",
+      "subject": "literature",
+      "teacher": "T13",
+      "groups": [
+        "G05"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C026",
+      "subject": "literature",
+      "teacher": "T08",
+      "groups": [
+        "G06"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C027",
+      "subject": "literature",
+      "teacher": "T11",
+      "groups": [
+        "G07"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C028",
+      "subject": "literature",
+      "teacher": "T13",
+      "groups": [
+        "G08"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C029",
+      "subject": "literature",
+      "teacher": "T14",
+      "groups": [
+        "G09"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C030",
+      "subject": "literature",
+      "teacher": "T09",
+      "groups": [
+        "G10"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C031",
+      "subject": "literature",
+      "teacher": "T10",
+      "groups": [
+        "G11"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C032",
+      "subject": "literature",
+      "teacher": "T08",
+      "groups": [
+        "G12"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C033",
+      "subject": "literature",
+      "teacher": "T11",
+      "groups": [
+        "G13"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C034",
+      "subject": "literature",
+      "teacher": "T12",
+      "groups": [
+        "G14"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C035",
+      "subject": "literature",
+      "teacher": "T09",
+      "groups": [
+        "G15"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C036",
+      "subject": "literature",
+      "teacher": "T12",
+      "groups": [
+        "G16"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C037",
+      "subject": "literature",
+      "teacher": "T12",
+      "groups": [
+        "G17"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C038",
+      "subject": "literature",
+      "teacher": "T08",
+      "groups": [
+        "G18"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C039",
+      "subject": "literature",
+      "teacher": "T14",
+      "groups": [
+        "G19"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C040",
+      "subject": "literature",
+      "teacher": "T10",
+      "groups": [
+        "G20"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C041",
+      "subject": "english",
+      "teacher": "T20",
+      "groups": [
+        "G01"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C042",
+      "subject": "english",
+      "teacher": "T20",
+      "groups": [
+        "G02"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C043",
+      "subject": "english",
+      "teacher": "T21",
+      "groups": [
+        "G03"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C044",
+      "subject": "english",
+      "teacher": "T21",
+      "groups": [
+        "G04"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C045",
+      "subject": "english",
+      "teacher": "T18",
+      "groups": [
+        "G05"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C046",
+      "subject": "english",
+      "teacher": "T19",
+      "groups": [
+        "G06"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C047",
+      "subject": "english",
+      "teacher": "T15",
+      "groups": [
+        "G07"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C048",
+      "subject": "english",
+      "teacher": "T16",
+      "groups": [
+        "G08"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C049",
+      "subject": "english",
+      "teacher": "T15",
+      "groups": [
+        "G09"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C050",
+      "subject": "english",
+      "teacher": "T17",
+      "groups": [
+        "G10"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C051",
+      "subject": "english",
+      "teacher": "T18",
+      "groups": [
+        "G11"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C052",
+      "subject": "english",
+      "teacher": "T19",
+      "groups": [
+        "G12"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C053",
+      "subject": "english",
+      "teacher": "T15",
+      "groups": [
+        "G13"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C054",
+      "subject": "english",
+      "teacher": "T17",
+      "groups": [
+        "G14"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C055",
+      "subject": "english",
+      "teacher": "T16",
+      "groups": [
+        "G15"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C056",
+      "subject": "english",
+      "teacher": "T16",
+      "groups": [
+        "G16"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C057",
+      "subject": "english",
+      "teacher": "T19",
+      "groups": [
+        "G17"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C058",
+      "subject": "english",
+      "teacher": "T18",
+      "groups": [
+        "G18"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C059",
+      "subject": "english",
+      "teacher": "T17",
+      "groups": [
+        "G19"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C060",
+      "subject": "english",
+      "teacher": "T20",
+      "groups": [
+        "G20"
+      ],
+      "meetings": 5,
+      "needs_lab": false
+    },
+    {
+      "id": "C061",
+      "subject": "physics",
+      "teacher": "T25",
+      "groups": [
+        "G01"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C062",
+      "subject": "physics",
+      "teacher": "T22",
+      "groups": [
+        "G02"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C063",
+      "subject": "physics",
+      "teacher": "T22",
+      "groups": [
+        "G03"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C064",
+      "subject": "physics",
+      "teacher": "T24",
+      "groups": [
+        "G04"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C065",
+      "subject": "physics",
+      "teacher": "T24",
+      "groups": [
+        "G05"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C066",
+      "subject": "physics",
+      "teacher": "T22",
+      "groups": [
+        "G06"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C067",
+      "subject": "physics",
+      "teacher": "T23",
+      "groups": [
+        "G07"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C068",
+      "subject": "physics",
+      "teacher": "T24",
+      "groups": [
+        "G08"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C069",
+      "subject": "physics",
+      "teacher": "T23",
+      "groups": [
+        "G09"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C070",
+      "subject": "physics",
+      "teacher": "T24",
+      "groups": [
+        "G10"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C071",
+      "subject": "physics",
+      "teacher": "T24",
+      "groups": [
+        "G11"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C072",
+      "subject": "physics",
+      "teacher": "T25",
+      "groups": [
+        "G12"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C073",
+      "subject": "physics",
+      "teacher": "T23",
+      "groups": [
+        "G13"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C074",
+      "subject": "physics",
+      "teacher": "T23",
+      "groups": [
+        "G14"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C075",
+      "subject": "physics",
+      "teacher": "T23",
+      "groups": [
+        "G15"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C076",
+      "subject": "physics",
+      "teacher": "T22",
+      "groups": [
+        "G16"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C077",
+      "subject": "physics",
+      "teacher": "T23",
+      "groups": [
+        "G17"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C078",
+      "subject": "physics",
+      "teacher": "T22",
+      "groups": [
+        "G18"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C079",
+      "subject": "physics",
+      "teacher": "T22",
+      "groups": [
+        "G19"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C080",
+      "subject": "physics",
+      "teacher": "T24",
+      "groups": [
+        "G20"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C081",
+      "subject": "chemistry",
+      "teacher": "T28",
+      "groups": [
+        "G01"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C082",
+      "subject": "chemistry",
+      "teacher": "T27",
+      "groups": [
+        "G02"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C083",
+      "subject": "chemistry",
+      "teacher": "T29",
+      "groups": [
+        "G03"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C084",
+      "subject": "chemistry",
+      "teacher": "T28",
+      "groups": [
+        "G04"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C085",
+      "subject": "chemistry",
+      "teacher": "T26",
+      "groups": [
+        "G05"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C086",
+      "subject": "chemistry",
+      "teacher": "T27",
+      "groups": [
+        "G06"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C087",
+      "subject": "chemistry",
+      "teacher": "T27",
+      "groups": [
+        "G07"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C088",
+      "subject": "chemistry",
+      "teacher": "T27",
+      "groups": [
+        "G08"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C089",
+      "subject": "chemistry",
+      "teacher": "T27",
+      "groups": [
+        "G09"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C090",
+      "subject": "chemistry",
+      "teacher": "T27",
+      "groups": [
+        "G10"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C091",
+      "subject": "chemistry",
+      "teacher": "T29",
+      "groups": [
+        "G11"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C092",
+      "subject": "chemistry",
+      "teacher": "T26",
+      "groups": [
+        "G12"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C093",
+      "subject": "chemistry",
+      "teacher": "T28",
+      "groups": [
+        "G13"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C094",
+      "subject": "chemistry",
+      "teacher": "T28",
+      "groups": [
+        "G14"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C095",
+      "subject": "chemistry",
+      "teacher": "T28",
+      "groups": [
+        "G15"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C096",
+      "subject": "chemistry",
+      "teacher": "T26",
+      "groups": [
+        "G16"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C097",
+      "subject": "chemistry",
+      "teacher": "T26",
+      "groups": [
+        "G17"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C098",
+      "subject": "chemistry",
+      "teacher": "T26",
+      "groups": [
+        "G18"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C099",
+      "subject": "chemistry",
+      "teacher": "T26",
+      "groups": [
+        "G19"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C100",
+      "subject": "chemistry",
+      "teacher": "T28",
+      "groups": [
+        "G20"
+      ],
+      "meetings": 3,
+      "needs_lab": true
+    },
+    {
+      "id": "C101",
+      "subject": "history",
+      "teacher": "T33",
+      "groups": [
+        "G01"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C102",
+      "subject": "history",
+      "teacher": "T32",
+      "groups": [
+        "G02"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C103",
+      "subject": "history",
+      "teacher": "T32",
+      "groups": [
+        "G03"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C104",
+      "subject": "history",
+      "teacher": "T31",
+      "groups": [
+        "G04"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C105",
+      "subject": "history",
+      "teacher": "T32",
+      "groups": [
+        "G05"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C106",
+      "subject": "history",
+      "teacher": "T30",
+      "groups": [
+        "G06"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C107",
+      "subject": "history",
+      "teacher": "T30",
+      "groups": [
+        "G07"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C108",
+      "subject": "history",
+      "teacher": "T31",
+      "groups": [
+        "G08"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C109",
+      "subject": "history",
+      "teacher": "T32",
+      "groups": [
+        "G09"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C110",
+      "subject": "history",
+      "teacher": "T30",
+      "groups": [
+        "G10"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C111",
+      "subject": "history",
+      "teacher": "T31",
+      "groups": [
+        "G11"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C112",
+      "subject": "history",
+      "teacher": "T30",
+      "groups": [
+        "G12"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C113",
+      "subject": "history",
+      "teacher": "T31",
+      "groups": [
+        "G13"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C114",
+      "subject": "history",
+      "teacher": "T32",
+      "groups": [
+        "G14"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C115",
+      "subject": "history",
+      "teacher": "T31",
+      "groups": [
+        "G15"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C116",
+      "subject": "history",
+      "teacher": "T30",
+      "groups": [
+        "G16"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C117",
+      "subject": "history",
+      "teacher": "T31",
+      "groups": [
+        "G17"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C118",
+      "subject": "history",
+      "teacher": "T33",
+      "groups": [
+        "G18"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C119",
+      "subject": "history",
+      "teacher": "T30",
+      "groups": [
+        "G19"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C120",
+      "subject": "history",
+      "teacher": "T32",
+      "groups": [
+        "G20"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C121",
+      "subject": "elective",
+      "teacher": "T35",
+      "groups": [
+        "G01",
+        "G17"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C122",
+      "subject": "elective",
+      "teacher": "T35",
+      "groups": [
+        "G04",
+        "G09"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C123",
+      "subject": "elective",
+      "teacher": "T35",
+      "groups": [
+        "G02",
+        "G05"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C124",
+      "subject": "elective",
+      "teacher": "T34",
+      "groups": [
+        "G11",
+        "G16"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C125",
+      "subject": "elective",
+      "teacher": "T36",
+      "groups": [
+        "G03",
+        "G07"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C126",
+      "subject": "elective",
+      "teacher": "T34",
+      "groups": [
+        "G08",
+        "G20"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C127",
+      "subject": "elective",
+      "teacher": "T35",
+      "groups": [
+        "G10",
+        "G19"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C128",
+      "subject": "elective",
+      "teacher": "T37",
+      "groups": [
+        "G12",
+        "G13"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C129",
+      "subject": "elective",
+      "teacher": "T36",
+      "groups": [
+        "G14",
+        "G15"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C130",
+      "subject": "elective",
+      "teacher": "T34",
+      "groups": [
+        "G06",
+        "G18"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C131",
+      "subject": "elective",
+      "teacher": "T34",
+      "groups": [
+        "G01",
+        "G19"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C132",
+      "subject": "elective",
+      "teacher": "T36",
+      "groups": [
+        "G02",
+        "G09"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C133",
+      "subject": "elective",
+      "teacher": "T36",
+      "groups": [
+        "G10",
+        "G17"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C134",
+      "subject": "elective",
+      "teacher": "T36",
+      "groups": [
+        "G12",
+        "G16"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C135",
+      "subject": "elective",
+      "teacher": "T34",
+      "groups": [
+        "G04",
+        "G08"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C136",
+      "subject": "elective",
+      "teacher": "T35",
+      "groups": [
+        "G07",
+        "G11"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C137",
+      "subject": "elective",
+      "teacher": "T36",
+      "groups": [
+        "G03",
+        "G15"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C138",
+      "subject": "elective",
+      "teacher": "T35",
+      "groups": [
+        "G05",
+        "G06"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C139",
+      "subject": "elective",
+      "teacher": "T37",
+      "groups": [
+        "G13",
+        "G20"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    },
+    {
+      "id": "C140",
+      "subject": "elective",
+      "teacher": "T34",
+      "groups": [
+        "G14",
+        "G18"
+      ],
+      "meetings": 3,
+      "needs_lab": false
+    }
+  ],
+  "windows": [
+    {
+      "course": "C001",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C002",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C003",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C004",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C005",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C006",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C007",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C008",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C009",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C010",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C011",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C012",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C013",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C014",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C015",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C016",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C017",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C018",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C019",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C020",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C021",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C022",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C023",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C024",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C025",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C026",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C027",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C028",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C029",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C030",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C031",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C032",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C033",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C034",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C035",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C036",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C037",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C038",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C039",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C040",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C041",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C042",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C043",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C044",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C045",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C046",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C047",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C048",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C049",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C050",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C051",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C052",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C053",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C054",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C055",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C056",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C057",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C058",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C059",
+      "first": 0,
+      "last": 2
+    },
+    {
+      "course": "C060",
+      "first": 0,
+      "last": 2
+    }
+  ],
+  "far_pairs": [
+    [
+      "C001",
+      "C041"
+    ],
+    [
+      "C022",
+      "C042"
+    ],
+    [
+      "C023",
+      "C043"
+    ],
+    [
+      "C024",
+      "C044"
+    ],
+    [
+      "C005",
+      "C045"
+    ],
+    [
+      "C006",
+      "C026"
+    ],
+    [
+      "C007",
+      "C047"
+    ],
+    [
+      "C028",
+      "C048"
+    ],
+    [
+      "C029",
+      "C049"
+    ],
+    [
+      "C010",
+      "C030"
+    ],
+    [
+      "C011",
+      "C031"
+    ],
+    [
+      "C012",
+      "C052"
+    ],
+    [
+      "C013",
+      "C033"
+    ],
+    [
+      "C014",
+      "C034"
+    ],
+    [
+      "C035",
+      "C055"
+    ],
+    [
+      "C016",
+      "C036"
+    ],
+    [
+      "C017",
+      "C037"
+    ],
+    [
+      "C038",
+      "C058"
+    ],
+    [
+      "C019",
+      "C059"
+    ],
+    [
+      "C020",
+      "C040"
+    ]
+  ],
+  "close_pairs": [
+    [
+      "C061",
+      "C081"
+    ],
+    [
+      "C102",
+      "C123"
+    ],
+    [
+      "C083",
+      "C137"
+    ],
+    [
+      "C064",
+      "C122"
+    ],
+    [
+      "C085",
+      "C123"
+    ],
+    [
+      "C066",
+      "C106"
+    ],
+    [
+      "C107",
+      "C136"
+    ],
+    [
+      "C068",
+      "C108"
+    ],
+    [
+      "C069",
+      "C132"
+    ],
+    [
+      "C070",
+      "C127"
+    ],
+    [
+      "C124",
+      "C136"
+    ],
+    [
+      "C072",
+      "C112"
+    ],
+    [
+      "C073",
+      "C113"
+    ],
+    [
+      "C074",
+      "C094"
+    ],
+    [
+      "C129",
+      "C137"
+    ],
+    [
+      "C076",
+      "C124"
+    ],
+    [
+      "C077",
+      "C133"
+    ],
+    [
+      "C098",
+      "C130"
+    ],
+    [
+      "C079",
+      "C127"
+    ],
+    [
+      "C120",
+      "C139"
+    ]
+  ],
+  "limits": {
+    "max_same_course_per_day": 2,
+    "max_group_periods": 7,
+    "max_teacher_periods": 6
+  }
+}
