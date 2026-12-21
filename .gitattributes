@@ -1,0 +1,2 @@
+# Instances must be rebuilt byte for byte, so keep LF line endings on every system.
+*.json text eol=lf
