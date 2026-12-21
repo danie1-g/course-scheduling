@@ -20,6 +20,8 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# matplotlib 3.9.2 still calls old names of its own dependency pyparsing.
+filterwarnings = ["ignore::DeprecationWarning:matplotlib"]
 
 [tool.ruff]
 line-length = 100

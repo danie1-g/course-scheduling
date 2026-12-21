@@ -7,6 +7,7 @@ from pathlib import Path
 
 import yaml
 
+from timetabling.experiments import run_initial
 from timetabling.generator import generate_instance
 from timetabling.instance import load_instance, save_instance
 from timetabling.objectives import evaluate
@@ -60,6 +61,11 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_experiment(args: argparse.Namespace) -> int:
+    args.experiment(args.workers)
+    return 0
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="timetable", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -80,6 +86,13 @@ def main() -> None:
     for command in (validate, evaluate_):
         command.add_argument("--instance", type=Path, required=True)
         command.add_argument("--timetable", type=Path, required=True)
+
+    experiment = commands.add_parser("experiment", help="run an experiment, write to results/")
+    experiment.set_defaults(run=cmd_experiment)
+    experiments = experiment.add_subparsers(dest="name", required=True)
+    initial = experiments.add_parser("initial", help="Q1: greedy against tabu for stage 1")
+    initial.set_defaults(experiment=run_initial)
+    initial.add_argument("--workers", type=int, default=8, help="parallel processes (default 8)")
 
     args = parser.parse_args()
     sys.exit(args.run(args))
