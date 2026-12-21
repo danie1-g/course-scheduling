@@ -218,10 +218,7 @@ def _search_run(task: SearchTask) -> tuple[dict, list[dict]]:
 def run_tune(quick: bool, workers: int | None) -> None:
     """The chosen values go into config/solver.yaml by hand."""
     config, workers, folder = _load_config("tune", quick, workers)
-    # Adaptive was the default when the temperatures were tuned; Q2 came later.
-    base = replace(
-        load_settings(SOLVER_FILE), operators="adaptive", iterations=config["iterations"]
-    )
+    base = replace(load_settings(SOLVER_FILE), iterations=config["iterations"])
     tasks = [
         SearchTask(name, replace(base, accept=rule, temperature={rule: (start, start / 100)}), seed)
         for rule, starts in config["start_temperatures"].items()

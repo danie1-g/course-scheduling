@@ -157,8 +157,8 @@ return A
 Σ q_j = 1 (uniform if all are 0). Then w_j ← (1 − ρ) w_j + ρ q_j with ρ = 0.2, each w_j is raised to at least
 0.05, and the weights are rescaled to sum to 1. Discarded proposals count as uses, so an operator that mostly
 proposes impossible changes loses weight. The `uniform` setting switches this off (w_j = 0.2).
-`uniform` is the default, because adaptive weights did not win the comparison in question Q2
-(`results/q2_summary.csv`).
+`adaptive` is the default because of question Q2 (`results/q2_summary.csv`), but the advantage is small and depends
+on the temperature: with a start temperature of 0.0009 instead of 0.00009, `uniform` had the higher hypervolume.
 
 **Archive.** At most `archive_max` = 200 members. When it is full, a random member leaves, but never one that is
 the best member for any weight vector in the sweep list.
