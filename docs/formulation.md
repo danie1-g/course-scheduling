@@ -192,9 +192,9 @@ milestone M6 checks whether that default is justified.
 All in `config/solver.yaml`. The starting values come from a quick sizing test and are tuned only on the
 tuning instances (`*_s0`), never on the instances used for results.
 
-The start temperatures were tuned with three values per acceptance rule (0.3, 1 and 3 times the sizing value) and
-the highest mean hypervolume decided (`results/tuning.csv`). The lowest value won for all three rules, so the best
-temperature may be lower still.
+The start temperatures were tuned with five values per acceptance rule and the highest mean hypervolume decided
+(`results/tuning.csv`). The lowest value won for all three rules, so the best temperature may be lower still, but
+for `single` and `sweep` the last step down changed little.
 
 | Parameter | Default |
 |---|---|
@@ -202,8 +202,8 @@ temperature may be lower still.
 | `init_max_iterations` / `tabu_tenure` | 20 · number of events / 50 |
 | `segment` / `rho` / `min_weight` | 2000 / 0.2 / 0.05 |
 | `reward_archive` / `reward_accept` | 3 / 1 |
-| `T_start`, `T_end` for `single` and `sweep` | 0.0009, 0.000009 (score units) |
-| `T_start`, `T_end` for `dominance` | 0.015, 0.00015 |
+| `T_start`, `T_end` for `single` and `sweep` | 0.00009, 0.0000009 (score units) |
+| `T_start`, `T_end` for `dominance` | 0.0015, 0.000015 |
 | `archive_max` | 200 |
 | default budget | 500,000 proposals |
 
