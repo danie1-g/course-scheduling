@@ -16,6 +16,7 @@ from timetabling.instance import load_instance, save_instance
 from timetabling.objectives import evaluate, score
 from timetabling.search import Budget, load_settings, load_weights, solve
 from timetabling.timetable import IndexedInstance, Timetable
+from timetabling.view import build_grid, plot_tradeoff, write_grid
 from validator.check import find_violations
 
 PRESETS_FILE = Path("config/instance_presets.yaml")
@@ -128,6 +129,31 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_view(args: argparse.Namespace) -> int:
+    timetables, chosen = _read_timetables(args.timetable)
+    instance = load_instance(args.instance)
+    if args.tradeoff:
+        if not all([_is_valid(args.instance, t, i) for i, t in enumerate(timetables)]):
+            return 1
+        indexed = IndexedInstance(instance)
+        objectives = [evaluate(Timetable.from_json(indexed, t)) for t in timetables]
+        heading = f"{len(timetables)} alternative timetables for {instance.name}"
+        plot_tradeoff(objectives, chosen, heading, args.out)
+    else:
+        number = chosen if args.index is None else args.index
+        if not _is_valid(args.instance, timetables[number], number):
+            return 1
+        kind = next(k for k in ("group", "teacher", "room") if getattr(args, k))
+        item = getattr(args, kind)
+        try:
+            grid = build_grid(instance, timetables[number], kind, item)
+        except ValueError as error:
+            print(error)
+            return 1
+        write_grid(grid, f"Week of {kind} {item} in {instance.name}", args.out)
+    return 0
+
+
 def cmd_experiment(args: argparse.Namespace) -> int:
     args.experiment(args.workers)
     return 0
@@ -163,12 +189,23 @@ def main() -> None:
     validate.set_defaults(run=cmd_validate)
     evaluate_ = commands.add_parser("evaluate", help="print the five objectives of a timetable")
     evaluate_.set_defaults(run=cmd_evaluate)
-    for command in (validate, evaluate_):
+    view = commands.add_parser("view", help="draw one week, or the trade-offs of an archive")
+    view.set_defaults(run=cmd_view)
+    for command in (validate, evaluate_, view):
         command.add_argument("--instance", type=Path, required=True)
         command.add_argument("--timetable", type=Path, required=True, help="one or an archive")
-    evaluate_.add_argument(
-        "--index", type=int, help="member of an archive; default: the chosen one"
+    for command in (evaluate_, view):
+        command.add_argument(
+            "--index", type=int, help="member of an archive; default: the chosen one"
+        )
+    subject = view.add_mutually_exclusive_group(required=True)
+    subject.add_argument("--group", help="week of this group, for example G01")
+    subject.add_argument("--teacher", help="week of this teacher, for example T01")
+    subject.add_argument("--room", help="week of this room, for example R01")
+    subject.add_argument(
+        "--tradeoff", action="store_true", help="student against teacher walking, whole archive"
     )
+    view.add_argument("--out", type=Path, required=True, help="*.png, or *.html for a week")
 
     experiment = commands.add_parser("experiment", help="run an experiment, write to results/")
     experiment.set_defaults(run=cmd_experiment)
