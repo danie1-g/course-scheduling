@@ -1,0 +1,29 @@
+# The experiments behind the README (PLAN.md, section 2). `seeds: 5` means the seeds 0 to 4.
+
+workers: 8  # parallel processes, unless --workers is given
+
+# --quick: only the first instance, with these smaller numbers
+quick: {seeds: 2, iterations: 20000}
+
+# Q1: greedy against tabu for stage 1
+initial:
+  instances: [small_s1, medium_s1, large_s1]
+  seeds: 100
+
+# Start temperature of each acceptance rule: 0.3, 1 and 3 times the value from the sizing test.
+# The end temperature is always 1/100 of the start temperature.
+# Chosen for every rule: the highest mean hypervolume; the best score is only reported.
+tune:
+  instances: [small_s0, medium_s0, large_s0]
+  seeds: 3
+  iterations: 500000
+  start_temperatures:
+    sweep: [0.0009, 0.003, 0.009]
+    single: [0.0009, 0.003, 0.009]
+    dominance: [0.015, 0.05, 0.15]
+
+# Q2: adaptive against uniform operator weights. The figure shows the first instance.
+operators:
+  instances: [large_s1, large_s2, large_s3, medium_s1, medium_s2, medium_s3, small_s1, small_s2, small_s3]
+  seeds: 5
+  iterations: 500000

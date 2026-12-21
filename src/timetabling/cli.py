@@ -10,7 +10,7 @@ from pathlib import Path
 import yaml
 
 from timetabling.acceptance import RULES
-from timetabling.experiments import run_initial
+from timetabling.experiments import run_initial, run_operators, run_tune
 from timetabling.generator import generate_instance
 from timetabling.instance import load_instance, save_instance
 from timetabling.objectives import evaluate, score
@@ -155,7 +155,7 @@ def cmd_view(args: argparse.Namespace) -> int:
 
 
 def cmd_experiment(args: argparse.Namespace) -> int:
-    args.experiment(args.workers)
+    args.experiment(args.quick, args.workers)
     return 0
 
 
@@ -210,9 +210,19 @@ def main() -> None:
     experiment = commands.add_parser("experiment", help="run an experiment, write to results/")
     experiment.set_defaults(run=cmd_experiment)
     experiments = experiment.add_subparsers(dest="name", required=True)
-    initial = experiments.add_parser("initial", help="Q1: greedy against tabu for stage 1")
-    initial.set_defaults(experiment=run_initial)
-    initial.add_argument("--workers", type=int, default=8, help="parallel processes (default 8)")
+    for name, function, text in (
+        ("initial", run_initial, "Q1: greedy against tabu for stage 1"),
+        ("tune", run_tune, "start temperature of each acceptance rule"),
+        ("operators", run_operators, "Q2: adaptive against uniform operator weights"),
+    ):
+        command = experiments.add_parser(name, help=text)
+        command.set_defaults(experiment=function)
+        command.add_argument(
+            "--quick", action="store_true", help="a small smoke test, written to runs/quick/"
+        )
+        command.add_argument(
+            "--workers", type=int, help="parallel processes; default: config/experiments.yaml"
+        )
 
     args = parser.parse_args()
     sys.exit(args.run(args))
