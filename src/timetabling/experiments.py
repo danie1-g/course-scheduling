@@ -1,4 +1,4 @@
-"""The experiments behind the README (PLAN.md, section 2). Each one writes to results/.
+"""The experiments of PLAN.md, section 2 (docs/experiments.md). Each one writes to results/.
 
 Every timetable that counts as a result is checked by the independent validator first. The numbers
 of runs are in config/experiments.yaml. With `quick` an experiment is only a smoke test and writes
