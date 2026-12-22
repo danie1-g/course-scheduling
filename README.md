@@ -58,6 +58,24 @@ in every respect, and marks the one that fits the user's weights best.
 **Checking.** A separate package, [`src/validator`](src/validator/check.py), reads only the JSON files and checks
 every rule again from scratch. It shares no code with the solver, and a test enforces that.
 
+**Why it is built this way**
+
+- *Valid first, then better.* The solver keeps the two goals apart. It first finds one timetable that keeps every
+  rule, and afterwards takes only steps that keep every rule. So every timetable it holds or returns is valid, and
+  the improvement never has to trade a broken rule against a wish.
+- *Tabu search gets out of corners.* Placing classes one by one can end with classes that fit nowhere. Pushing out
+  the few classes in the way and placing them later solves this. For a while, a pushed-out class may not return to
+  the period it just left, so two classes cannot keep pushing each other out.
+- *Sometimes worse, to become better.* Small changes alone soon reach a timetable that no single change improves,
+  even if a better one is a few changes away. Accepting a slightly worse timetable now and then, less and less
+  often as time runs out (simulated annealing), lets the search climb out of such dead ends.
+- *A set of alternatives, not one answer.* The wishes cannot all be perfect at once, and how much each one matters
+  is the school's decision. So the solver keeps up to 200 timetables that no other one beats in all five wishes,
+  and it divides its time between six sets of weights: one balanced, and one that favors each wish. The user's
+  weights then pick one timetable from this set.
+- *Self-study is not searched.* Once the classes are placed, every idle group gets its home room, or the nearest
+  free room. There are at least as many rooms as groups, so a free room always exists.
+
 The complete specification is in [docs/formulation.md](docs/formulation.md), the file formats are in
 [docs/formats.md](docs/formats.md).
 
