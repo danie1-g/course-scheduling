@@ -1,0 +1,2 @@
+# The default weights, for tests that must not depend on what a user sets in config/weights.yaml.
+default: {time_fit: 0.2, spacing: 0.2, student_walk: 0.2, teacher_walk: 0.2, home_study: 0.2}

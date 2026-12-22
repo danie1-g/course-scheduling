@@ -30,6 +30,7 @@ def timetable(tmp_path, monkeypatch, capsys):
     shutil.copytree("config", tmp_path / "config")
     shutil.copytree("data", tmp_path / "data")
     shutil.copytree("tests/fixtures", tmp_path, dirs_exist_ok=True)
+    shutil.copy("tests/fixtures/weights.yaml", tmp_path / "config")  # the defaults, not the user's
     monkeypatch.chdir(tmp_path)
 
     def run(*arguments):
@@ -131,7 +132,7 @@ def test_tradeoff_uses_the_archives_of_the_acceptance_experiment(timetable):
 
     assert timetable("experiment", "tradeoff", *options)[0] == 0
     table = {row["favored"]: row for row in rows("runs/quick/q4_tradeoffs.csv")}
-    assert list(table) == ["balanced", *load_weights(Path("config/weights.yaml")).names]
+    assert list(table) == ["balanced", *load_weights(Path("config/weights.yaml")).names]  # the copy
     best = max(table.values(), key=lambda row: float(row["default_score"]))
     assert best["default_score"] == table["balanced"]["default_score"]
     assert Path("runs/quick/figures/tradeoff.png").exists()
@@ -139,7 +140,7 @@ def test_tradeoff_uses_the_archives_of_the_acceptance_experiment(timetable):
 
 
 def test_walks_are_converted_back_to_distances(tiny):
-    weights = load_weights(Path("config/weights.yaml"))
+    weights = load_weights(Path("tests/fixtures/weights.yaml"))
     objectives = evaluate(tiny, weights.names)
     other = (0.9, 0.8, 0.9, 0.1, 0.9)
     favor_teachers = (0.1, 0.1, 0.1, 0.6, 0.1)

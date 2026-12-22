@@ -22,7 +22,7 @@ from timetabling.timetable import Timetable
 from validator.check import find_violations
 
 SETTINGS = load_settings(Path("config/solver.yaml"))
-WEIGHTS = load_weights(Path("config/weights.yaml"))
+WEIGHTS = load_weights(Path("tests/fixtures/weights.yaml"))
 W_COLUMNS = ("w_move", "w_swap_slots", "w_swap_rooms", "w_swap_places", "w_tidy_teacher_day")
 
 
@@ -121,15 +121,20 @@ def test_time_budget_is_kept(small):
 
 
 def test_weights_must_sum_to_1(tmp_path):
-    text = Path("config/weights.yaml").read_text(encoding="utf-8")
+    text = Path("tests/fixtures/weights.yaml").read_text(encoding="utf-8")
     bad = tmp_path / "weights.yaml"
     bad.write_text(text.replace("time_fit: 0.2", "time_fit: 0.3"), encoding="utf-8")
     with pytest.raises(ValueError, match="sum to 1"):
         load_weights(bad)
 
 
+def test_the_configured_weights_are_valid():
+    weights = load_weights(Path("config/weights.yaml"))
+    assert len(weights.sweep) == len(weights.names) + (len(weights.names) > 1)
+
+
 def test_unknown_objectives_are_refused(tmp_path):
-    text = Path("config/weights.yaml").read_text(encoding="utf-8")
+    text = Path("tests/fixtures/weights.yaml").read_text(encoding="utf-8")
     bad = tmp_path / "weights.yaml"
     bad.write_text(text.replace("home_study", "lunch_break"), encoding="utf-8")
     with pytest.raises(ValueError, match="unknown objectives"):
