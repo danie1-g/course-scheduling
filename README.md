@@ -230,7 +230,15 @@ favored wish has weight 0.6 and the others 0.1; walks are weekly totals in units
 
 ## References
 
-This project applies and compares known techniques. The method is not new.
+The problem, with its self-study periods and continuous wishes, and the two-stage solver come from this paper. This
+repository is a new implementation on synthetic schools: some definitions were made precise or changed, and its
+numbers cannot be compared with the paper's.
+
+- H. Li, R. Sun, T. Gao, "Personalized High School Timetabling with Self-Study Arrangements by Adaptive
+  Multi-Objective Neighborhood Optimization", SSRN preprint, 2024.
+  [papers.ssrn.com/sol3/papers.cfm?abstract_id=4757706](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4757706)
+
+The solver is built from these published techniques:
 
 - Adaptive operator weights: S. Ropke, D. Pisinger, "An Adaptive Large Neighborhood Search Heuristic for the Pickup
   and Delivery Problem with Time Windows", Transportation Science 40(4), 2006.

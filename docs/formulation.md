@@ -193,6 +193,10 @@ slightly better single timetable.
 
 ## 6. Building blocks and sources
 
+- The problem and the two-stage solver: H. Li, R. Sun, T. Gao, "Personalized High School Timetabling with
+  Self-Study Arrangements by Adaptive Multi-Objective Neighborhood Optimization", SSRN preprint, 2024,
+  https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4757706. This specification makes its definitions
+  precise and changes some of them.
 - Adaptive operator weights: S. Ropke, D. Pisinger, "An Adaptive Large Neighborhood Search Heuristic for the
   Pickup and Delivery Problem with Time Windows", Transportation Science 40(4), 2006.
 - Dominance-based acceptance: K. I. Smith, R. M. Everson, J. E. Fieldsend, "Dominance Measures for
