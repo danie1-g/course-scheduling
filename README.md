@@ -37,7 +37,8 @@ in every respect, and marks the one that fits the user's weights best.
 | H5 | At most 7 class periods a day for a group and 6 for a teacher. |
 | H6 | Lab courses meet in labs, all others in classrooms. |
 
-**Wishes**, each measured from 0 to 1 (1 is perfect)
+**Wishes**, each measured from 0 to 1 (1 is perfect). The first five are used by default. Wishes can be switched
+on and off, and new ones added (see [Choosing and adding wishes](#choosing-and-adding-wishes)).
 
 | | |
 |---|---|
@@ -46,6 +47,8 @@ in every respect, and marks the one that fits the user's weights best.
 | `student_walk` | Groups walk little between periods. |
 | `teacher_walk` | Teachers walk little between their classes. |
 | `home_study` | Self-study takes place in the group's own home room. |
+| `daily_balance` | Off by default. Every group has about as many classes on each day. |
+| `teacher_gaps` | Off by default. Teachers have few free periods between their classes of a day. |
 
 **Solver**
 
@@ -70,9 +73,9 @@ every rule again from scratch. It shares no code with the solver, and a test enf
   even if a better one is a few changes away. Accepting a slightly worse timetable now and then, less and less
   often as time runs out (simulated annealing), lets the search climb out of such dead ends.
 - *A set of alternatives, not one answer.* The wishes cannot all be perfect at once, and how much each one matters
-  is the school's decision. So the solver keeps up to 200 timetables that no other one beats in all five wishes,
-  and it divides its time between six sets of weights: one balanced, and one that favors each wish. The user's
-  weights then pick one timetable from this set.
+  is the school's decision. So the solver keeps up to 200 timetables that no other one beats in all wishes, and
+  it divides its time between a balanced set of weights and one set that favors each wish. The user's weights
+  then pick one timetable from this set.
 - *Self-study is not searched.* Once the classes are placed, every idle group gets its home room, or the nearest
   free room. There are at least as many rooms as groups, so a free room always exists.
 
@@ -106,8 +109,7 @@ timetable view --instance data/instances/small_s1.json --timetable runs/small_s1
 timetable view --instance data/instances/small_s1.json --timetable runs/small_s1.json --tradeoff --out runs/tradeoff.png
 ```
 
-`view` also takes `--teacher T01` or `--room R01`, and writes PNG or HTML. The importance of the five wishes is set in
-[config/weights.yaml](config/weights.yaml).
+`view` also takes `--teacher T01` or `--room R01`, and writes PNG or HTML.
 
 Run the tests, and the experiments that produce the numbers below (`--quick` runs a small smoke test instead):
 
@@ -123,6 +125,47 @@ timetable experiment tradeoff
 `acceptance` takes about 25 minutes with 8 processes and `tradeoff` uses its output; the others take less than 15
 minutes each. The same seed and number of iterations always give the same timetables. Runs that are limited by
 seconds (`--seconds`) are not reproducible bit by bit.
+
+### Choosing and adding wishes
+
+[config/weights.yaml](config/weights.yaml) says which wishes are used and how much each one matters. Every wish
+named there is used and the others are left out. The weights must be at least 0 and add up to 1:
+
+```yaml
+default: {time_fit: 0.2, spacing: 0.2, student_walk: 0.2, teacher_walk: 0.2, home_study: 0.2}
+```
+
+To use the two other built-in wishes as well, name them and share the weights again, for example:
+
+```yaml
+default: {time_fit: 0.15, spacing: 0.15, student_walk: 0.15, teacher_walk: 0.15, home_study: 0.1,
+          daily_balance: 0.15, teacher_gaps: 0.15}
+```
+
+To add a wish of your own, for example "no class in the last period of the day":
+
+1. Write a function in [src/timetabling/objectives.py](src/timetabling/objectives.py). It gets the timetable and
+   `group_rooms`, the room of every group in every period with self-study included, and returns a number from 0
+   to 1, where 1 means that the wish is met perfectly:
+
+   ```python
+   def free_last_period(timetable: Timetable, group_rooms: list[list[int]]) -> float:
+       """Share of the days on which a group has no class in the last period."""
+       n_periods = timetable.indexed.n_periods
+       days = range(timetable.indexed.n_days)
+       last = [events[d * n_periods + n_periods - 1] for events in timetable.group_event for d in days]
+       return sum(event is None for event in last) / len(last)
+   ```
+
+2. Add it to `OBJECTIVES` at the end of the same file: `"free_last_period": free_last_period,`
+3. Give it a weight in `config/weights.yaml`.
+4. Work out its value for the tiny test school by hand and add it to
+   [tests/fixtures/tiny_expected.json](tests/fixtures/tiny_expected.json); the tests require one for every wish.
+
+Everything else adapts by itself: the search, the archive, the sets of weights it divides its time between, the
+hypervolume and `evaluate`. The validator needs no change, because a wish never makes a timetable invalid. A wish
+that needs new data about the school, such as a teacher's free afternoon, also needs a new field in the instance
+format ([docs/formats.md](docs/formats.md)) and in the generator.
 
 ## Results
 
@@ -179,6 +222,9 @@ favored wish has weight 0.6 and the others 0.1; walks are weekly totals in units
 - Rooms have no capacity, teachers are available all week, and a group always stays together.
 - The quality numbers and prices come from one large school, and they describe the best timetables found, which are
   not proven to be optimal.
+- The more wishes are used, the fewer timetables beat another one in all of them, so the archive tells fewer of
+  them apart. Every wish in use is also computed again after every change, which slows each step. The results
+  above use the five default wishes.
 - The solver is written in plain Python and evaluates every change from scratch. Updating only what a change affects
   would allow more proposals in the same time.
 
