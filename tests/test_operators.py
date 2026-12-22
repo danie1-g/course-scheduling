@@ -88,7 +88,7 @@ def test_tidy_teacher_day_finds_the_shortest_walk(tiny):
 
     def walk():
         # teacher_walk = 1 - walk / (largest distance 30 * 4 events)
-        return (1 - teacher_walk(timetable)) * 30 * 4
+        return (1 - teacher_walk(timetable, timetable.group_rooms())) * 30 * 4
 
     assert walk() == pytest.approx(60)
     assert apply_changes(timetable, tidy_teacher_day(timetable, random.Random(0))) is not None

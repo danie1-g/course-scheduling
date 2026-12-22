@@ -22,7 +22,7 @@ from timetabling.instance import load_instance, save_instance
 from timetabling.objectives import evaluate, score
 from timetabling.search import Budget, archive_to_json, load_settings, load_weights, solve
 from timetabling.timetable import IndexedInstance, Timetable
-from timetabling.view import build_grid, plot_tradeoff, write_grid
+from timetabling.view import PLOTTED, build_grid, plot_tradeoff, write_grid
 from validator.check import find_violations
 
 PRESETS_FILE = Path("config/instance_presets.yaml")
@@ -118,11 +118,13 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
     if not _is_valid(args.instance, timetables[number], number):
         return 1
     indexed = IndexedInstance(load_instance(args.instance))
-    objectives = evaluate(Timetable.from_json(indexed, timetables[number]))
+    weights = load_weights(WEIGHTS_FILE)
+    objectives = evaluate(Timetable.from_json(indexed, timetables[number]), weights.names)
     print(f"timetable {number} of {len(timetables)}")
-    for name, value in objectives._asdict().items():
-        print(f"{name:<14} {value:.6f}")
-    print(f"weighted score {score(objectives, load_weights(WEIGHTS_FILE).default):.6f}")
+    width = max(len(name) for name in (*weights.names, "weighted score"))
+    for name, value in zip(weights.names, objectives, strict=True):
+        print(f"{name:<{width}} {value:.6f}")
+    print(f"{'weighted score':<{width}} {score(objectives, weights.default):.6f}")
     return 0
 
 
@@ -133,7 +135,10 @@ def cmd_view(args: argparse.Namespace) -> int:
         if not all([_is_valid(args.instance, t, i) for i, t in enumerate(timetables)]):
             return 1
         indexed = IndexedInstance(instance)
-        objectives = [evaluate(Timetable.from_json(indexed, t)) for t in timetables]
+        objectives = [
+            dict(zip(PLOTTED, evaluate(Timetable.from_json(indexed, t), PLOTTED), strict=True))
+            for t in timetables
+        ]
         heading = f"{len(timetables)} alternative timetables for {instance.name}"
         plot_tradeoff(objectives, chosen, heading, args.out)
     else:
@@ -184,7 +189,7 @@ def main() -> None:
 
     validate = commands.add_parser("validate", help="check every hard rule of a timetable")
     validate.set_defaults(run=cmd_validate)
-    evaluate_ = commands.add_parser("evaluate", help="print the five objectives of a timetable")
+    evaluate_ = commands.add_parser("evaluate", help="print the objectives of a timetable")
     evaluate_.set_defaults(run=cmd_evaluate)
     view = commands.add_parser("view", help="draw one week, or the trade-offs of an archive")
     view.set_defaults(run=cmd_view)

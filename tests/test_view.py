@@ -6,7 +6,6 @@ from pathlib import Path
 
 import pytest
 
-from timetabling.objectives import Objectives
 from timetabling.view import Cell, build_grid, plot_tradeoff, write_grid
 
 PNG_START = b"\x89PNG"
@@ -88,7 +87,10 @@ def test_html_has_every_cell_and_escapes_text(tiny, data, tmp_path):
 def test_pictures_are_written(tiny, data, tmp_path):
     grid = build_grid(tiny.indexed.instance, data, "teacher", "T01")
     write_grid(grid, "Week of T01", tmp_path / "week.png")
-    archive = [Objectives(0.5, 0.5, 0.2, 0.9, 1), Objectives(0.6, 0.5, 0.8, 0.3, 1)]
+    archive = [
+        {"student_walk": 0.2, "teacher_walk": 0.9, "time_fit": 0.5},
+        {"student_walk": 0.8, "teacher_walk": 0.3, "time_fit": 0.6},
+    ]
     plot_tradeoff(archive, 1, "Two timetables", tmp_path / "tradeoff.png")
     for name in ("week.png", "tradeoff.png"):
         assert (tmp_path / name).read_bytes().startswith(PNG_START)

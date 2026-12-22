@@ -31,6 +31,7 @@ from timetabling.operators import OPERATORS
 from timetabling.search import (
     Budget,
     Settings,
+    Weights,
     archive_to_json,
     load_settings,
     load_weights,
@@ -515,32 +516,34 @@ def run_tradeoff(quick: bool, workers: int | None, instance: Path | None) -> Non
         for data in json.loads(file.read_text(encoding="utf-8"))["timetables"]:
             timetable = Timetable.from_json(indexed, data)
             require_valid(instance_data, timetable)
-            found.add(evaluate(timetable))
+            found.add(evaluate(timetable, weights.names))
     # Members of one archive never dominate each other, but members of two archives may.
     front = sorted(o for o in found if not any(dominates(other, o) for other in found))
-    rows = [_best_for(indexed, front, weights.default, vector) for vector in weights.sweep]
+    rows = [_best_for(indexed, front, weights, vector) for vector in weights.sweep]
     _print_table(rows)
     _write_csv(folder / "q4_tradeoffs.csv", rows)
     chosen = max(range(len(front)), key=lambda i: score(front[i], weights.default))
     heading = f"{len(front)} alternative timetables for {path.stem}"
-    plot_tradeoff(front, chosen, heading, folder / "figures/tradeoff.png")
+    named = [dict(zip(weights.names, o, strict=True)) for o in front]
+    plot_tradeoff(named, chosen, heading, folder / "figures/tradeoff.png")
 
 
 def _best_for(
-    indexed: IndexedInstance, front: list[Objectives], default: Objectives, vector: Objectives
+    indexed: IndexedInstance, front: list[Objectives], weights: Weights, vector: Sequence[float]
 ) -> dict:
     """The best timetable for one weight vector, and how far everybody walks in it."""
-    best = max(front, key=lambda o: score(o, vector))
+    best_values = max(front, key=lambda o: score(o, vector))
+    best = dict(zip(weights.names, best_values, strict=True))
     highest = max(vector)
-    favored = "balanced" if min(vector) == highest else vector._fields[vector.index(highest)]
+    favored = "balanced" if min(vector) == highest else weights.names[vector.index(highest)]
     # The walks of docs/formulation.md, section 4, in units of the room coordinates.
     steps = len(indexed.instance.groups) * indexed.n_days * (indexed.n_periods - 1)
     return {
         "favored": favored,
-        **{name: round(value, 4) for name, value in best._asdict().items()},
-        "default_score": round(score(best, default), 4),
-        "student_distance": round((1 - best.student_walk) * indexed.max_distance * steps),
+        **{name: round(value, 4) for name, value in best.items()},
+        "default_score": round(score(best_values, weights.default), 4),
+        "student_distance": round((1 - best["student_walk"]) * indexed.max_distance * steps),
         "teacher_distance": round(
-            (1 - best.teacher_walk) * indexed.max_distance * indexed.n_events
+            (1 - best["teacher_walk"]) * indexed.max_distance * indexed.n_events
         ),
     }

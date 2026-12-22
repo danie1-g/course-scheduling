@@ -17,7 +17,8 @@ from timetabling.experiments import (
     _summarize_tune,
     bootstrap_interval,
 )
-from timetabling.objectives import Objectives, evaluate
+from timetabling.objectives import evaluate
+from timetabling.search import load_weights
 
 SMALL = "data/instances/small_s1.json"
 TINY = ("--instance", "tiny_instance.json", "--timetable", "tiny_timetable.json")
@@ -130,7 +131,7 @@ def test_tradeoff_uses_the_archives_of_the_acceptance_experiment(timetable):
 
     assert timetable("experiment", "tradeoff", *options)[0] == 0
     table = {row["favored"]: row for row in rows("runs/quick/q4_tradeoffs.csv")}
-    assert list(table) == ["balanced", *Objectives._fields]
+    assert list(table) == ["balanced", *load_weights(Path("config/weights.yaml")).names]
     best = max(table.values(), key=lambda row: float(row["default_score"]))
     assert best["default_score"] == table["balanced"]["default_score"]
     assert Path("runs/quick/figures/tradeoff.png").exists()
@@ -138,11 +139,11 @@ def test_tradeoff_uses_the_archives_of_the_acceptance_experiment(timetable):
 
 
 def test_walks_are_converted_back_to_distances(tiny):
-    objectives = evaluate(tiny)
-    other = Objectives(0.9, 0.8, 0.9, 0.1, 0.9)
-    balanced = Objectives(0.2, 0.2, 0.2, 0.2, 0.2)
-    favor_teachers = Objectives(0.1, 0.1, 0.1, 0.6, 0.1)
-    row = _best_for(tiny.indexed, [other, objectives], balanced, favor_teachers)
+    weights = load_weights(Path("config/weights.yaml"))
+    objectives = evaluate(tiny, weights.names)
+    other = (0.9, 0.8, 0.9, 0.1, 0.9)
+    favor_teachers = (0.1, 0.1, 0.1, 0.6, 0.1)
+    row = _best_for(tiny.indexed, [other, objectives], weights, favor_teachers)
     assert row["favored"] == "teacher_walk"
     assert row["teacher_walk"] == 0.6
     # Worked out by hand at the top of test_objectives.py.

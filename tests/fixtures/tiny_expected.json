@@ -3,5 +3,7 @@
   "spacing": 0.833333333333,
   "student_walk": 0.466666666667,
   "teacher_walk": 0.6,
-  "home_study": 0.857142857143
+  "home_study": 0.857142857143,
+  "daily_balance": 1.0,
+  "teacher_gaps": 0.666666666667
 }

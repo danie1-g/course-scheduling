@@ -17,7 +17,6 @@ from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import Patch, Rectangle
 
 from timetabling.instance import Instance
-from timetabling.objectives import Objectives
 
 DAY_NAMES = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
@@ -140,13 +139,19 @@ def _draw_grid(grid: Grid, heading: str, path: Path) -> None:
     save_figure(fig, path)
 
 
-def plot_tradeoff(archive: Sequence[Objectives], chosen: int, heading: str, path: Path) -> None:
-    """Student walking against teacher walking, one point per timetable."""
+# The objectives that plot_tradeoff shows, whatever config/weights.yaml uses.
+PLOTTED = ("student_walk", "teacher_walk", "time_fit")
+
+
+def plot_tradeoff(
+    archive: Sequence[dict[str, float]], chosen: int, heading: str, path: Path
+) -> None:
+    """Student walking against teacher walking, one point per timetable (objectives by name)."""
     fig, ax = plt.subplots(figsize=(7, 5), facecolor="white")
     points = ax.scatter(
-        [o.student_walk for o in archive],
-        [o.teacher_walk for o in archive],
-        c=[o.time_fit for o in archive],
+        [o["student_walk"] for o in archive],
+        [o["teacher_walk"] for o in archive],
+        c=[o["time_fit"] for o in archive],
         cmap=LOW_TO_HIGH,
         s=55,
         edgecolors="white",
@@ -154,8 +159,8 @@ def plot_tradeoff(archive: Sequence[Objectives], chosen: int, heading: str, path
     )
     best = archive[chosen]
     ax.scatter(
-        best.student_walk,
-        best.teacher_walk,
+        best["student_walk"],
+        best["teacher_walk"],
         s=190,
         facecolors="none",
         edgecolors=CHOSEN_COLOR,

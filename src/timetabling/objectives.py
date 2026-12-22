@@ -1,39 +1,31 @@
-"""The five objectives and the weighted score (docs/formulation.md, section 4).
+"""The objectives ("wishes") and the weighted score (docs/formulation.md, section 4).
 
-Every objective lies in [0, 1] and is maximized; 1 means that the wish is met perfectly.
+Every objective is a function of a timetable that keeps all hard rules, and of `group_rooms`, the
+room of every group in every slot with self-study included. Its value lies in [0, 1] and is
+maximized; 1 means that the wish is met perfectly. OBJECTIVES at the end of this file lists all of
+them, and config/weights.yaml chooses which ones are used. To add a wish, write a function with the
+same two arguments and add it to OBJECTIVES.
 """
 
 from collections.abc import Sequence
-from typing import NamedTuple
 
 from timetabling.timetable import Timetable
 
-
-class Objectives(NamedTuple):
-    time_fit: float
-    spacing: float
-    student_walk: float
-    teacher_walk: float
-    home_study: float
+# The values of the objectives in use, in the order of their names in config/weights.yaml.
+Objectives = tuple[float, ...]
 
 
-def evaluate(timetable: Timetable) -> Objectives:
-    group_rooms = timetable.group_rooms()  # used twice, so derive self-study only once
-    return Objectives(
-        time_fit=time_fit(timetable),
-        spacing=spacing(timetable),
-        student_walk=student_walk(timetable, group_rooms),
-        teacher_walk=teacher_walk(timetable),
-        home_study=home_study(timetable, group_rooms),
-    )
+def evaluate(timetable: Timetable, names: Sequence[str]) -> Objectives:
+    group_rooms = timetable.group_rooms()  # derive self-study only once for all objectives
+    return tuple(OBJECTIVES[name](timetable, group_rooms) for name in names)
 
 
 def score(objectives: Sequence[float], weights: Sequence[float]) -> float:
-    """Weighted sum; the weights are in the order of the fields of Objectives and sum to 1."""
+    """Weighted sum; the weights are in the same order as the objectives and sum to 1."""
     return sum(w * s for w, s in zip(weights, objectives, strict=True))
 
 
-def time_fit(timetable: Timetable) -> float:
+def time_fit(timetable: Timetable, group_rooms: list[list[int]]) -> float:
     """Important courses in their preferred periods."""
     indexed = timetable.indexed
     total = 0.0
@@ -50,7 +42,7 @@ def time_fit(timetable: Timetable) -> float:
     return 1 - total / count if count else 1.0
 
 
-def spacing(timetable: Timetable) -> float:
+def spacing(timetable: Timetable, group_rooms: list[list[int]]) -> float:
     """Far pairs on different days, close pairs back to back."""
     indexed = timetable.indexed
     widest = indexed.n_periods - 1
@@ -98,7 +90,7 @@ def student_walk(timetable: Timetable, group_rooms: list[list[int]]) -> float:
     return 1 - walked / (indexed.max_distance * steps)
 
 
-def teacher_walk(timetable: Timetable) -> float:
+def teacher_walk(timetable: Timetable, group_rooms: list[list[int]]) -> float:
     """Little walking for teachers, from class to class within a day; free periods are skipped."""
     indexed = timetable.indexed
     n_periods = indexed.n_periods
@@ -124,3 +116,46 @@ def home_study(timetable: Timetable, group_rooms: list[list[int]]) -> float:
                 count += 1
                 at_home += group_rooms[group][slot] == home
     return at_home / count if count else 1.0
+
+
+# Two more wishes, not used by default. They need no data beyond the instance.
+
+
+def daily_balance(timetable: Timetable, group_rooms: list[list[int]]) -> float:
+    """Every group has about as many classes on each day: a small gap between its busiest and its
+    quietest day. 1 if the gap is as small as possible (0, or 1 if the classes cannot be split
+    evenly), 0 if it is as large as the daily limit of H5 allows."""
+    limit = timetable.indexed.instance.limits.max_group_periods
+    total = 0.0
+    for load in timetable.group_load:
+        smallest = 0 if sum(load) % len(load) == 0 else 1
+        spread = max(load) - min(load)
+        total += 1 - (spread - smallest) / max(limit - smallest, 1)
+    return total / len(timetable.group_load) if timetable.group_load else 1.0
+
+
+def teacher_gaps(timetable: Timetable, group_rooms: list[list[int]]) -> float:
+    """Few free periods for teachers between their first and last class of a day. 0 if every
+    teacher's classes of a day are as far apart as possible."""
+    n_periods = timetable.indexed.n_periods
+    gaps = 0
+    worst = 0
+    for events in timetable.teacher_event:
+        for start in range(0, timetable.indexed.n_slots, n_periods):
+            busy = [p for p in range(n_periods) if events[start + p] is not None]
+            if len(busy) >= 2:
+                gaps += busy[-1] - busy[0] + 1 - len(busy)
+                worst += n_periods - len(busy)
+    return 1 - gaps / worst if worst else 1.0
+
+
+# Every objective that config/weights.yaml can use, by name.
+OBJECTIVES = {
+    "time_fit": time_fit,
+    "spacing": spacing,
+    "student_walk": student_walk,
+    "teacher_walk": teacher_walk,
+    "home_study": home_study,
+    "daily_balance": daily_balance,
+    "teacher_gaps": teacher_gaps,
+}

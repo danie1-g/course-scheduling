@@ -32,7 +32,7 @@ Generated ids: `G01` groups, `R01` classrooms, `L01` labs, `T01` teachers, `C001
 | `instance` | name of the instance this timetable belongs to |
 | `events` | list of `id`, `course`, `meeting`, `day`, `period`, `room`; one entry per meeting of each course |
 | `self_study` | list of `group`, `day`, `period`, `room`; one entry per slot in which a group has no class |
-| `objectives` | informational: the five objective values |
+| `objectives` | informational: the values of the objectives in use, by name |
 | `solver` | informational: `rule`, `operators`, `seed`, `budget` (for example `200000 iterations`), `elapsed_s` |
 
 An event is identified by `course` and `meeting`; its `id` is the readable form `{course}-{meeting}`. The

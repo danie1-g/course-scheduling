@@ -1,14 +1,9 @@
-# Weights of the five objectives. Every vector must be >= 0 and sum to 1.
-
-# What the user cares about: marks one timetable of the archive as the chosen one and guides the
-# acceptance rule `single`.
+# The objectives ("wishes") in use and how much each one matters. The weights must be >= 0 and sum
+# to 1. Every objective named here is used, the others are left out; all of them are listed in
+# OBJECTIVES at the end of src/timetabling/objectives.py. Two more are available: daily_balance and
+# teacher_gaps.
+#
+# The weights mark one timetable of the archive as the chosen one and guide the acceptance rule
+# `single`. The rule `sweep` splits its budget evenly over a balanced vector and one vector per
+# objective with weight 0.6 on it, the rest shared equally (search.sweep_vectors).
 default: {time_fit: 0.2, spacing: 0.2, student_walk: 0.2, teacher_walk: 0.2, home_study: 0.2}
-
-# The acceptance rule `sweep` splits its budget evenly over these vectors.
-sweep:
-  - {time_fit: 0.2, spacing: 0.2, student_walk: 0.2, teacher_walk: 0.2, home_study: 0.2}
-  - {time_fit: 0.6, spacing: 0.1, student_walk: 0.1, teacher_walk: 0.1, home_study: 0.1}
-  - {time_fit: 0.1, spacing: 0.6, student_walk: 0.1, teacher_walk: 0.1, home_study: 0.1}
-  - {time_fit: 0.1, spacing: 0.1, student_walk: 0.6, teacher_walk: 0.1, home_study: 0.1}
-  - {time_fit: 0.1, spacing: 0.1, student_walk: 0.1, teacher_walk: 0.6, home_study: 0.1}
-  - {time_fit: 0.1, spacing: 0.1, student_walk: 0.1, teacher_walk: 0.1, home_study: 0.6}

@@ -64,8 +64,10 @@ guarantees |R| ≥ |G|, so deriving self-study can never fail. A property test c
 
 ## 4. Objectives
 
-Five objectives, each in [0, 1], all maximized. 1 means the wish is met perfectly. Because they share the same
-scale, no per-instance normalization is needed.
+Objectives, each in [0, 1], all maximized. 1 means the wish is met perfectly. Because they share the same
+scale, no per-instance normalization is needed. Seven are implemented. `config/weights.yaml` chooses which ones
+are used and how much each one matters; by default these are the first five, and every result in this
+repository uses exactly these five. Let k be the number of objectives in use.
 
 **`time_fit`: important courses at good hours.** For an event e of an important course c in period p, the
 deviation is v(e) = max(0, a_c − p, p − b_c), and the worst possible deviation is
@@ -98,12 +100,23 @@ $$\text{teacher\_walk} = 1 - \frac{W_F}{\delta_{max}\,|E|}$$
 **`home_study`: self-study at home.** The share of self-study periods that take place in the group's own home
 room.
 
-Empty cases (no important course, no pairs, no self-study) give 1.
+**`daily_balance`: the same load every day** (not used by default). For a group with daily class counts
+n_1, …, n_|D|, the spread is max_d n_d − min_d n_d. The smallest possible spread m is 0 if the group's weekly
+classes divide evenly by |D|, else 1, and the largest is the H5 limit L for groups. The group's term is
+1 − (spread − m) / max(L − m, 1); `daily_balance` is the mean over all groups.
 
-**Dominance:** x dominates y if x is at least as good on all five objectives and strictly better on at least one.
+**`teacher_gaps`: few free periods between a teacher's classes** (not used by default). For every teacher and
+day with n ≥ 2 classes, the gaps are the free periods between the first and the last class, at most |P| − n.
+With the totals over all such teacher-days:
+
+$$\text{teacher\_gaps} = 1 - \frac{\sum \text{gaps}}{\sum (|P| - n)}$$
+
+Empty cases (no important course, no pairs, no self-study, no teacher-day with two classes) give 1.
+
+**Dominance:** x dominates y if x is at least as good on all k objectives and strictly better on at least one.
 **Weighted score:** score(x, w) = Σ w_i s_i(x), with w_i ≥ 0 and Σ w_i = 1 (`config/weights.yaml`).
-**Quality of a set of timetables:** hypervolume with reference point (0, 0, 0, 0, 0), i.e. the share of the unit
-cube [0, 1]⁵ dominated by at least one member. Estimated with 100,000 fixed random points (seed 0), the same
+**Quality of a set of timetables:** hypervolume with reference point (0, …, 0), i.e. the share of the unit
+cube [0, 1]^k dominated by at least one member. Estimated with 100,000 fixed random points (seed 0), the same
 points for every method, so comparisons are paired.
 
 ## 5. Solver
@@ -171,7 +184,7 @@ time budget (of the current segment of the sweep, for `sweep`).
 | Rule | Energy change ΔE | Accept |
 |---|---|---|
 | `single` | score(x, w) − score(x', w) for the user's weights w | if ΔE ≤ 0, else with probability exp(−ΔE / T) |
-| `sweep` | the same, but the budget is split evenly over a list of weight vectors (balanced, plus one per objective with weight 0.6 on it and 0.1 on the others). Each part starts from the archive member with the best score under its own vector | same |
+| `sweep` | the same, but the budget is split evenly over a list of weight vectors (balanced, plus one per objective with weight 0.6 on it and 0.4 / (k − 1) on each of the others, which is 0.1 for k = 5). Each part starts from the archive member with the best score under its own vector | same |
 | `dominance` | (number of members of A ∪ {x, x'} that dominate x' minus the number that dominate x) / (size of that set) | same |
 
 Default: `sweep`, because users need a set of alternatives as well as one good timetable. Question Q3

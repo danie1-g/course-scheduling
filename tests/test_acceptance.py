@@ -13,16 +13,14 @@ from timetabling.acceptance import (
     temperature,
     weighted_energy,
 )
-from timetabling.objectives import Objectives, score
+from timetabling.objectives import score
 
-VECTORS = [Objectives(*[0.2] * 5)] + [
-    Objectives(*[0.6 if i == j else 0.1 for i in range(5)]) for j in range(5)
-]
+VECTORS = [(0.2,) * 5] + [tuple(0.6 if i == j else 0.1 for i in range(5)) for j in range(5)]
 
 
 def random_point(rng):
     """Few different values, so that dominated and equal points really occur."""
-    return Objectives(*[rng.randint(0, 6) / 6 for _ in range(5)])
+    return tuple(rng.randint(0, 6) / 6 for _ in range(5))
 
 
 def test_dominates():
@@ -59,7 +57,7 @@ def test_best_member_per_weight_vector_survives_eviction():
     for _ in range(2000):
         # Points near the surface of a sphere rarely dominate each other, so the archive overflows.
         raw = [rng.random() for _ in range(5)]
-        point = Objectives(*[x / math.hypot(*raw) for x in raw])
+        point = tuple(x / math.hypot(*raw) for x in raw)
         size = len(archive.members)
         evictions += archive.offer(point, ((), ())) and size == 10
         for k, weights in enumerate(VECTORS):
@@ -100,7 +98,7 @@ def test_dominance_energy_by_hand():
 
 
 def test_weighted_energy_is_the_loss_of_score():
-    old, new = Objectives(0.5, 0.5, 0.5, 0.5, 0.5), Objectives(0.4, 0.5, 0.5, 0.5, 0.5)
+    old, new = (0.5, 0.5, 0.5, 0.5, 0.5), (0.4, 0.5, 0.5, 0.5, 0.5)
     assert weighted_energy(old, new, VECTORS[1]) == pytest.approx(0.06)
     assert weighted_energy(new, old, VECTORS[1]) == pytest.approx(-0.06)
 

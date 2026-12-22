@@ -21,7 +21,7 @@ from timetabling.acceptance import (
     weighted_energy,
 )
 from timetabling.initial import build_initial
-from timetabling.objectives import Objectives, evaluate
+from timetabling.objectives import OBJECTIVES, Objectives, evaluate
 from timetabling.operators import OPERATORS, apply_changes
 from timetabling.timetable import IndexedInstance, Timetable
 
@@ -46,10 +46,11 @@ class Settings:
 
 @dataclass(frozen=True)
 class Weights:
-    """The content of config/weights.yaml, every vector in the order of Objectives."""
+    """The objectives in use and their weights (config/weights.yaml). Vectors follow `names`."""
 
-    default: Objectives
-    sweep: list[Objectives]
+    names: tuple[str, ...]
+    default: tuple[float, ...]
+    sweep: list[tuple[float, ...]]  # for the acceptance rule `sweep`
 
 
 class Budget(NamedTuple):
@@ -70,12 +71,23 @@ def load_settings(path: Path) -> Settings:
 
 
 def load_weights(path: Path) -> Weights:
-    data = yaml.safe_load(path.read_text(encoding="utf-8"))
-    weights = Weights(Objectives(**data["default"]), [Objectives(**w) for w in data["sweep"]])
-    for vector in (weights.default, *weights.sweep):
-        if min(vector) < 0 or abs(sum(vector) - 1) > 1e-9:
-            raise ValueError(f"weights must be >= 0 and sum to 1: {vector}")
-    return weights
+    """Every objective named in the file is used; the others are left out."""
+    default = yaml.safe_load(path.read_text(encoding="utf-8"))["default"]
+    unknown = [name for name in default if name not in OBJECTIVES]
+    if unknown:
+        raise ValueError(f"unknown objectives {unknown}; known: {list(OBJECTIVES)}")
+    values = tuple(default.values())
+    if not values or min(values) < 0 or abs(sum(values) - 1) > 1e-9:
+        raise ValueError(f"weights must be >= 0 and sum to 1: {default}")
+    return Weights(tuple(default), values, sweep_vectors(len(values)))
+
+
+def sweep_vectors(n: int) -> list[tuple[float, ...]]:
+    """One balanced vector, then one per objective with 0.6 on it and the rest shared equally."""
+    vectors = [tuple([1 / n] * n)]
+    if n > 1:
+        vectors += [tuple(0.6 if i == j else 0.4 / (n - 1) for i in range(n)) for j in range(n)]
+    return vectors
 
 
 def solve(
@@ -108,7 +120,7 @@ def improve(
     """Stage 2. Changes the given timetable."""
     if rule not in RULES:
         raise ValueError(f"unknown acceptance rule {rule!r}")
-    current = start = evaluate(timetable)
+    current = start = evaluate(timetable, weights.names)
     archive = Archive(settings.archive_max, [weights.default, *weights.sweep], rng)
     archive.offer(current, timetable.snapshot())
     segments = _Segments(settings, adaptive, archive)
@@ -132,7 +144,7 @@ def improve(
                 segments.record(name, feasible=True, accepted=False, reward=0)
                 continue
 
-            new = evaluate(timetable)
+            new = evaluate(timetable, weights.names)
             if rule == "dominance":
                 energy = dominance_energy(current, new, [m.objectives for m in archive.members])
             else:
@@ -162,7 +174,7 @@ def archive_to_json(
     timetables = [
         {
             **Timetable.from_snapshot(indexed, member.placements).to_json(),
-            "objectives": member.objectives._asdict(),
+            "objectives": dict(zip(weights.names, member.objectives, strict=True)),
             "solver": solver,
         }
         for member in archive.members

@@ -11,9 +11,11 @@ from timetabling.objectives import evaluate, score
 from timetabling.search import (
     Budget,
     _progress,
+    archive_to_json,
     load_settings,
     load_weights,
     solve,
+    sweep_vectors,
     update_weights,
 )
 from timetabling.timetable import Timetable
@@ -38,7 +40,7 @@ def test_every_archive_member_is_valid_and_has_the_objectives_it_claims(small, r
     for member in members:
         timetable = Timetable.from_snapshot(small, member.placements)
         assert find_violations(instance, timetable.to_json()) == []
-        assert evaluate(timetable) == member.objectives
+        assert evaluate(timetable, WEIGHTS.names) == member.objectives
     assert not any(dominates(a.objectives, b.objectives) for a in members for b in members)
 
 
@@ -121,6 +123,39 @@ def test_time_budget_is_kept(small):
 def test_weights_must_sum_to_1(tmp_path):
     text = Path("config/weights.yaml").read_text(encoding="utf-8")
     bad = tmp_path / "weights.yaml"
-    bad.write_text(text.replace("time_fit: 0.6", "time_fit: 0.7"), encoding="utf-8")
+    bad.write_text(text.replace("time_fit: 0.2", "time_fit: 0.3"), encoding="utf-8")
     with pytest.raises(ValueError, match="sum to 1"):
         load_weights(bad)
+
+
+def test_unknown_objectives_are_refused(tmp_path):
+    text = Path("config/weights.yaml").read_text(encoding="utf-8")
+    bad = tmp_path / "weights.yaml"
+    bad.write_text(text.replace("home_study", "lunch_break"), encoding="utf-8")
+    with pytest.raises(ValueError, match="unknown objectives"):
+        load_weights(bad)
+
+
+def test_sweep_vectors():
+    five = [(0.2,) * 5] + [tuple(0.6 if i == j else 0.1 for i in range(5)) for j in range(5)]
+    assert sweep_vectors(5) == five  # exactly the vectors used for the results
+    seven = sweep_vectors(7)
+    assert len(seven) == 8 and all(sum(v) == pytest.approx(1) for v in seven)
+    assert [v.index(max(v)) for v in seven[1:]] == list(range(7))
+    assert sweep_vectors(1) == [(1.0,)]
+
+
+def test_a_chosen_set_of_objectives_is_used(small, tmp_path):
+    path = tmp_path / "weights.yaml"
+    path.write_text("default: {teacher_gaps: 0.5, daily_balance: 0.3, time_fit: 0.2}\n")
+    weights = load_weights(path)
+    result = solve(small, SETTINGS, weights, "sweep", True, Budget(3000, "iterations"), 0)
+    for member in result.archive.members:
+        timetable = Timetable.from_snapshot(small, member.placements)
+        assert evaluate(timetable, weights.names) == member.objectives
+    data = archive_to_json(small, result.archive, weights, {})
+    assert list(data["timetables"][0]["objectives"]) == [
+        "teacher_gaps",
+        "daily_balance",
+        "time_fit",
+    ]
