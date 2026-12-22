@@ -1,4 +1,4 @@
-"""Seeded generator of synthetic schools (PLAN.md, section 4).
+"""Seeded generator of synthetic schools; the sizes are in config/instance_presets.yaml.
 
 All randomness comes from one random.Random(seed): a preset and a seed always give the same school.
 """

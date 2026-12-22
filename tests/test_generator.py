@@ -1,4 +1,4 @@
-"""The generator is deterministic and its schools match the tables in PLAN.md, section 4."""
+"""The generator is deterministic and its schools have the intended sizes and structure."""
 
 import random
 from collections import Counter
@@ -11,7 +11,7 @@ from timetabling.generator import generate_instance
 from timetabling.instance import load_instance, save_instance
 
 CONFIG = yaml.safe_load(Path("config/instance_presets.yaml").read_text(encoding="utf-8"))
-# preset: (groups, classrooms, labs, teachers, events), copied from the preset table in PLAN.md
+# preset: (groups, classrooms, labs, teachers, events), the intended size of each school
 EXPECTED = {
     "small": (6, 6, 2, 10, 162),
     "medium": (12, 12, 3, 20, 324),

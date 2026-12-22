@@ -1,4 +1,4 @@
-# The experiments of PLAN.md, section 2 (docs/experiments.md). `seeds: 5` means the seeds 0 to 4.
+# The experiments reported in docs/experiments.md. `seeds: 5` means the seeds 0 to 4.
 
 workers: 8  # parallel processes, unless --workers is given
 

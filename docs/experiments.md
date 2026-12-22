@@ -1,6 +1,6 @@
 # Experiments
 
-The four questions of PLAN.md, section 2, answered with measured numbers. The raw and summarized numbers are in
+Four questions about the solver, answered with measured numbers. The raw and summarized numbers are in
 `results/`, and `timetable experiment <name>` reruns each experiment (see the README for the commands).
 
 All schools are synthetic. Parameters were tuned on three schools (`*_s0`) that are not used below. **Every timetable
