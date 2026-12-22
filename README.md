@@ -153,13 +153,15 @@ To add a wish of your own, for example "no class in the last period of the day":
        """Share of the days on which a group has no class in the last period."""
        n_periods = timetable.indexed.n_periods
        days = range(timetable.indexed.n_days)
+       # group_event[g][slot] is the class of group g in that slot, or None for self-study.
        last = [events[d * n_periods + n_periods - 1] for events in timetable.group_event for d in days]
        return sum(event is None for event in last) / len(last)
    ```
 
 2. Add it to `OBJECTIVES` at the end of the same file: `"free_last_period": free_last_period,`
 3. Give it a weight in `config/weights.yaml`.
-4. Work out its value for the tiny test school by hand and add it to
+4. Work out its value for the tiny test school by hand (its week is drawn at the top of
+   [tests/test_validator.py](tests/test_validator.py)) and add it to
    [tests/fixtures/tiny_expected.json](tests/fixtures/tiny_expected.json); the tests require one for every wish.
 
 Everything else adapts by itself: the search, the archive, the sets of weights it divides its time between, the
